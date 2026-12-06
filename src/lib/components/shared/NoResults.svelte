@@ -16,7 +16,7 @@
 	<SearchX
 		size={28}
 		strokeWidth={1.25}
-		class="text-ink-subtle mx-auto mb-4 opacity-60"
+		class="text-muted mx-auto mb-4 opacity-60"
 		aria-hidden="true"
 	/>
 	<p class="text-muted measure-prose mx-auto text-sm">{message}</p>

@@ -35,7 +35,9 @@ export function buildEventSchema(ogImage: string): object {
 		// stays true of the event after it, so the mode stays Mixed even though
 		// the virtual location below is no longer advertised.
 		eventAttendanceMode: 'https://schema.org/MixedEventAttendanceMode',
-		eventStatus: 'https://schema.org/EventScheduled',
+		// The site is an archive of a workshop that took place: say so to the
+		// crawlers too, not only in the page copy.
+		eventStatus: 'https://schema.org/EventCompleted',
 		location: [
 			{
 				'@type': 'Place',

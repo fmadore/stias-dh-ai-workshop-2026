@@ -147,6 +147,10 @@ for (const [file, html, claim] of archiveClaims) {
 // the meeting series ended, so the JSON-LD must not advertise one.
 if (en && en.includes('VirtualLocation'))
 	fail('index.html: Event JSON-LD names a VirtualLocation, but no join link is published');
+// The Event's status said "scheduled" long after the workshop ended: the
+// crawlers must read the same archive state as the page copy.
+if (en && !en.includes('https://schema.org/EventCompleted'))
+	fail('index.html: Event JSON-LD does not mark the workshop EventCompleted');
 if (failures === failuresBeforeArchive) ok('archive state is prerendered');
 
 // 8. Search metadata. Each of these failed silently once or could: an English

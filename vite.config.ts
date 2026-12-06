@@ -5,7 +5,7 @@ import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
 	plugins: [
 		tailwindcss(),
 		paraglideVitePlugin({
@@ -22,11 +22,13 @@ export default defineConfig({
 				precompress: false
 			}),
 			paths: {
-				base: process.argv.includes('dev') ? '' : '/stias-dh-ai-workshop-2026',
+				// Only the dev server runs at the root; every build (and so
+				// `vite preview`) is served under the GitHub Pages project path.
+				base: command === 'serve' ? '' : '/stias-dh-ai-workshop-2026',
 				// Relative paths during prerender resolved the French homepage's
 				// links against `/fr/` and sent them to `/fr/fr/…`.
 				relative: false
 			}
 		})
 	]
-});
+}));

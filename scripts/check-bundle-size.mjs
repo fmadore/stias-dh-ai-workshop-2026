@@ -18,8 +18,8 @@ const budgets = {
 	routeBlockingCssGzip: 20 * 1024,
 	// MapLibre is a deliberately lazy feature: keep its renderer and Web Worker
 	// out of the core-site budget, but give both their own regression ceilings.
-	// Reviewed for 6.16.0 (renderer 288.6 KiB, worker 144.7 KiB, up from
-	// under 260/130 on 6.6.0): upstream ships one prebuilt bundle, so the
+	// Reviewed for 6.18.0 (renderer 290.2 KiB, worker 144.6 KiB; limits
+	// raised from 260/130 when 6.16.0 crossed them): upstream ships one prebuilt bundle, so the
 	// weight cannot be trimmed here, and it only loads with the venue map.
 	mapLibreRendererGzip: 300 * 1024,
 	mapLibreWorkerGzip: 150 * 1024,

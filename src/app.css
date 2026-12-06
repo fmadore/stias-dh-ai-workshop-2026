@@ -1263,8 +1263,7 @@ button:not(:disabled),
 
 	/* Abstracts and the CFP are read on paper — surface the URLs. */
 	.text-prose a[href^='http']::after,
-	.prose a[href^='http']::after,
-	.abstract a[href^='http']::after {
+	.prose a[href^='http']::after {
 		content: ' (' attr(href) ')';
 		font-size: 0.75em;
 		word-break: break-all;
