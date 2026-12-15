@@ -386,7 +386,8 @@ async function createPdf(labels: Labels, locale: Locale): Promise<Uint8Array> {
 		});
 		y -= 24;
 		const gap = 10;
-		const naturalWidths = logos.map((logo) => logo.ratio * 20);
+		const logoHeight = 18;
+		const naturalWidths = logos.map((logo) => logo.ratio * logoHeight);
 		const scale = Math.min(
 			1,
 			(CONTENT_WIDTH - gap * (logos.length - 1)) /
@@ -395,7 +396,8 @@ async function createPdf(labels: Labels, locale: Locale): Promise<Uint8Array> {
 		let x = MARGIN;
 		for (let index = 0; index < logos.length; index++) {
 			const width = naturalWidths[index] * scale;
-			page.drawImage(logos[index].image, { x, y: y - 18 * scale, width, height: 18 * scale });
+			const height = logoHeight * scale;
+			page.drawImage(logos[index].image, { x, y: y - height, width, height });
 			x += width + gap;
 		}
 	}
