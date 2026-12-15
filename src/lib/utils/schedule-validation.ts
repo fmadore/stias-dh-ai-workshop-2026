@@ -8,7 +8,7 @@ export function isCalendarDate(value: string): boolean {
 	return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-export function clockMinutes(value: string): number | undefined {
+function clockMinutes(value: string): number | undefined {
 	if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) return undefined;
 	const [hours, minutes] = value.split(':').map(Number);
 	return hours * 60 + minutes;

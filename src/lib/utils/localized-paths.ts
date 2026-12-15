@@ -1,7 +1,7 @@
 export type SupportedLocale = 'en' | 'fr';
 
 /** Ensure every internal route is represented by one leading slash. */
-export function normalizeRoutePath(path: string): string {
+function normalizeRoutePath(path: string): string {
 	if (!path || path === '/') return '/';
 	return `/${path.replace(/^\/+|\/+$/g, '')}`;
 }

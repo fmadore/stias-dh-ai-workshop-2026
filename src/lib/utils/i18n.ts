@@ -34,12 +34,6 @@ export function resolveAbstract(
 }
 
 /**
- * Every text an abstract carries, for search haystacks: a reader typing a
- * French word should reach a bilingual abstract from the English page too.
- */
-export { abstractVariants } from './text';
-
-/**
  * Prerender entries for the optional `[[lang]]` segment — every localized
  * page re-exports this so both `/…` and `/fr/…` are generated.
  */

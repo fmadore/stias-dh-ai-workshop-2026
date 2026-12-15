@@ -6,8 +6,7 @@
 	import { contactEmails } from '#lib/data/contacts.ts';
 	import { organizerRefs } from '#lib/data/organizer-refs.ts';
 
-	type Destination =
-		'about' | 'programme' | 'papers' | 'participants' | 'venue' | 'cfp' | 'resources' | 'contact';
+	type Destination = 'about' | 'programme' | 'papers' | 'participants' | 'resources' | 'contact';
 
 	// Six of eight routes used to end at a thin rule and the sponsor wall, so
 	// every route out of a page depended on the navbar. Two onward links and a
@@ -56,14 +55,6 @@
 					title: m.nav_participants(),
 					desc: m.next_participants_desc()
 				};
-			case 'venue':
-				return { href: localePath('/venue'), title: m.nav_venue(), desc: m.next_venue_desc() };
-			case 'cfp':
-				return {
-					href: localePath('/call-for-papers'),
-					title: m.nav_cfp(),
-					desc: m.next_cfp_desc()
-				};
 			case 'resources':
 				return {
 					href: localePath('/resources'),
@@ -97,7 +88,7 @@
 				{#if exit.href.replace(base, '') !== currentPath}
 					<a
 						href={exit.href}
-						class="card card-hover group block p-6 {i === 0 ? 'border-t-accent border-t-2' : ''}"
+						class="card card-hover block p-6 {i === 0 ? 'border-t-accent border-t-2' : ''}"
 					>
 						<span class="{i === 0 ? 'text-eyebrow' : 'text-meta'} mb-3 block">{labels[i]}</span>
 						<span class="text-card-title text-strong mb-1.5 block">{exit.title}</span>
