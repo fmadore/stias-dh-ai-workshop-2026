@@ -20,6 +20,10 @@ updates:
       time: '06:00'
       timezone: 'Europe/Berlin'
     open-pull-requests-limit: 10
+    # Assign the maintainer so every Dependabot PR (security ones included)
+    # triggers an "assigned" notification.
+    assignees:
+      - 'fmadore'
     labels:
       - 'dependencies'
       - 'javascript'
@@ -63,6 +67,8 @@ updates:
       time: '06:00'
       timezone: 'Europe/Berlin'
     open-pull-requests-limit: 5
+    assignees:
+      - 'fmadore'
     labels:
       - 'dependencies'
       - 'github-actions'
