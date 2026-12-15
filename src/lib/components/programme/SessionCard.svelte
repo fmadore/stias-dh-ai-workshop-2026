@@ -182,9 +182,9 @@
 					     the h3 base step. -->
 					<h3 class="text-strong font-display text-reading">
 						{#if headingHref}
-							<a href={headingHref} class="link-underline" lang={featuredPaper?.language}
-								>{heading}</a
-							>
+							<a href={headingHref} class="link-underline" lang={featuredPaper?.language}>
+								{heading}
+							</a>
 						{:else}
 							{heading}
 						{/if}
@@ -248,9 +248,9 @@
 								>
 									{paper.title}
 								</a>
-								<span class="session-lang" lang={paper.language}
-									>{paper.language === 'fr' ? 'FR' : 'EN'}</span
-								>
+								<span class="session-lang" lang={paper.language}>
+									{paper.language === 'fr' ? 'FR' : 'EN'}
+								</span>
 								{#if authors.length > 0}
 									<!-- mt-1.5, not mt-0.5: the author links are 15px tall and sat
 									     4px under the title link, which leaves 23px of safe clickable

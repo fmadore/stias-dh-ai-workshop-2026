@@ -65,8 +65,10 @@
 				{languageParts.before}{#if languageParts.linked}<a
 						href="{localePath('/resources')}#made-for-the-workshop"
 						class="link-inline"
-						lang="en">{APP_NAME}</a
-					>{/if}{languageParts.after}
+						lang="en"
+					>
+						{APP_NAME}
+					</a>{/if}{languageParts.after}
 			</p>
 		</ScrollReveal>
 	</div>

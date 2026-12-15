@@ -52,7 +52,9 @@
 				? 'text-lg'
 				: 'text-2xl'}"
 			role={decorative ? undefined : 'img'}
-			aria-label={decorative ? undefined : name}>{getInitials(name)}</span
+			aria-label={decorative ? undefined : name}
 		>
+			{getInitials(name)}
+		</span>
 	{/if}
 </div>
