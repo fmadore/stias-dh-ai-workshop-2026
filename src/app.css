@@ -970,17 +970,19 @@ button:not(:disabled),
    The floor is safe to apply universally because a transition's answer under
    reduced motion is always the same — drop the tween, keep the end state, which
    is what 0.01ms does while still firing `transitionend`. `!important` is what
-   lets one declaration outrank every scoped block on the site; it is the only
-   one in this file, and it is here because the alternative is a register.
+   lets one declaration outrank every scoped block on the site; it is here
+   because the alternative is a register. (The others in this file belong to
+   disabled buttons and the print sheet.)
 
    Animations are not blanketed, because theirs is a real per-case decision:
    `fade-rise` should not play, and the map loader deliberately slows to 1.5s
-   rather than freeze under a promise nothing will keep. There are three
-   `@keyframes` in the whole codebase, so naming them costs nothing.
+   rather than freeze under a promise nothing will keep. There are two
+   `@keyframes` in the whole codebase (`fade-rise` and `map-spin`), so naming
+   them costs nothing.
 
    Movement stays enumerated because `transform` is not only used for motion —
    MapLibre centres its markers with one — so `transform: none` cannot be a
-   floor. `tests/e2e/site.spec.ts` walks the pages and fails on a survivor,
+   floor. `tests/e2e/accessibility.spec.ts` walks the pages and fails on a survivor,
    which is the part that makes the list maintain itself. */
 @media (prefers-reduced-motion: reduce) {
 	*,

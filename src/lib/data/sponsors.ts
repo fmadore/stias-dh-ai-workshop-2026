@@ -4,9 +4,9 @@ import type { Sponsor } from '#lib/types/index.ts';
  * Single source of truth for the funders/supporters shown in the footer,
  * embedded in the CFP PDF, and listed in the Event JSON-LD.
  *
- * The five raster marks are WebP at 120 px tall, which covers the footer's
- * 40 CSS px on a 3× screen; `npm run images` regenerates them from anything
- * dropped into `static/images/logos/`. They were supplied at up to 2250 px
+ * Two marks are SVG and five are raster: four WebP at 120 px tall, which
+ * covers the footer's 40 CSS px on a 3× screen, and STIAS, kept as PNG (see
+ * its entry). `npm run images` regenerates the WebP from anything dropped into `static/images/logos/`. They were supplied at up to 2250 px
  * wide — 271 kB shipped on every page to draw seven 40 px marks. `width` and
  * `height` are each file's intrinsic size, so the row holds its shape while
  * they load rather than expanding out of seven zero-width boxes.

@@ -30,8 +30,8 @@ export const venueInfo: VenueInfo = {
 	// repeated it: what the funder pays for, then "However," then what it does
 	// not. The second half is the half a participant has to act on — it is the
 	// money they must budget — and it was the half nobody read. Held as two
-	// lists so the venue page can show them as two lists; `logisticsSentences()`
-	// rebuilds the call's own prose from these, word for word, so the archival
+	// lists so the venue page can show them as two lists; `joinLogisticsList()`
+	// puts them back into the call's own prose, word for word, so the archival
 	// page still reads as it was published and neither can drift from the other.
 	logisticsCovered: {
 		en: ['transportation', 'accommodation', 'visa costs', 'catering', 'local transport'],

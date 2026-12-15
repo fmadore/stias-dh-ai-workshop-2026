@@ -308,8 +308,8 @@ export interface VenueInfo {
 	/**
 	 * What the funder pays for, and what it does not — as two lists rather than
 	 * one sentence, because the half a traveller must act on used to sit after
-	 * a "However,". `logisticsSentences()` composes the prose the call for
-	 * papers published from exactly these, so the two pages cannot drift.
+	 * a "However,". `joinLogisticsList()` puts exactly these back into the
+	 * prose the call for papers published, so the two pages cannot drift.
 	 */
 	logisticsCovered: LocalizedList;
 	logisticsNotCovered: LocalizedList;
@@ -342,7 +342,7 @@ export interface Sponsor {
 	 * Intrinsic pixel size of `logo`, so the footer reserves each mark's width
 	 * before it loads. The row is `h-10 w-auto`: without these, seven lazy
 	 * images are 0 px wide until they arrive and the row reflows around them.
-	 * Omitted for SVGs, which have no intrinsic size to declare.
+	 * SVGs declare theirs too, from the file's own `width` and `height`.
 	 */
 	width?: number;
 	height?: number;

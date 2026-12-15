@@ -61,7 +61,7 @@ Playwright writes an HTML report to `playwright-report/` and diagnostics to
 `test-results/`, both ignored. Open a report with `npx playwright show-report`.
 CI retains reports, traces and screenshots from failures for 14 days.
 
-The programme, hero and milestone lists share one venue clock, which refreshes at date boundaries and when a suspended page becomes visible. Static HTML publishes dates without relative live-status claims. Directory filters use `q`, `country`, `language` and (for participants) `group` query parameters; reload and locale switching preserve them.
+The workshop is over, and that state is baked into the build: no client-side clock decides what a page shows, and the prerendered HTML states that the call is closed and the workshop has taken place. `src/lib/utils/milestones.ts` keeps the key dates as a plain record. Directory filters use `q`, `country`, `language` and (for participants) `group` query parameters; reload and locale switching preserve them.
 
 ## Data and rendering
 
@@ -111,10 +111,10 @@ the JSON artifact for 14 days. Review that report for tooling exposure as
 well as browser exposure; a development-only advisory is not automatically
 an exploitable vulnerability in the static deployment.
 
-MapLibre is pinned to 6.18.0 and has its own Dependabot group. Later releases
+MapLibre is pinned to 6.22.0 and has its own Dependabot group. Later releases
 need an explicit renderer/worker size review against the 300/150 KiB gzip
-limits (raised from 260/130 after reviewing 6.16.0; 6.18.0 measures
-290.2/144.6 KiB); do not raise those limits just to unblock routine dependency
+limits (raised from 260/130 after reviewing 6.16.0; 6.22.0 measures
+298.7/148.3 KiB in CI); do not raise those limits just to unblock routine dependency
 updates.
 
 Current product constraints are in [PRODUCT.md](PRODUCT.md), visual guidance
