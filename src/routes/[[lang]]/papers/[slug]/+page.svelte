@@ -129,14 +129,16 @@
 						href={data.citationDownloads.bibtex}
 						download
 						class="link-underline inline-flex min-h-11 items-center text-sm"
-						>{m.paper_download_bibtex()}</a
 					>
+						{m.paper_download_bibtex()}
+					</a>
 					<a
 						href={data.citationDownloads.ris}
 						download
 						class="link-underline inline-flex min-h-11 items-center text-sm"
-						>{m.paper_download_ris()}</a
 					>
+						{m.paper_download_ris()}
+					</a>
 				</div>
 			</section>
 

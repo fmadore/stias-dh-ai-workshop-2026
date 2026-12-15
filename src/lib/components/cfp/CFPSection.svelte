@@ -163,12 +163,13 @@
 					target="_blank"
 					rel="noopener noreferrer"
 					class="link-inline italic"
-					>{JDHASA_NAME}<ExternalLink
+				>
+					{JDHASA_NAME}<ExternalLink
 						size={13}
 						class="-mt-0.5 ml-1 inline"
 						aria-hidden="true"
-					/><NewTabHint /></a
-				>{publicationParts.after}
+					/><NewTabHint />
+				</a>{publicationParts.after}
 			</p>
 		</section>
 	</ScrollReveal>

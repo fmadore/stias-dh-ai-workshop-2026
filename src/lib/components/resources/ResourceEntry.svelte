@@ -91,11 +91,11 @@
 	{#if authorParts.length > 0 || facts.length > 0}
 		<p class="text-muted text-caption mt-1.5 flex flex-wrap items-baseline gap-x-2 leading-snug">
 			{#if authorParts.length > 0}
-				<span
-					>{#each authorParts as part, i (i)}{#if part.href}<a href={part.href} class="link-inline"
-								>{part.text}</a
-							>{:else}{part.text}{/if}{/each}</span
-				>
+				<span>
+					{#each authorParts as part, i (i)}{#if part.href}<a href={part.href} class="link-inline">
+								{part.text}
+							</a>{:else}{part.text}{/if}{/each}
+				</span>
 			{/if}
 			{#each facts as fact, i (i)}
 				{#if i > 0 || authorParts.length > 0}<span aria-hidden="true">·</span>{/if}

@@ -192,8 +192,10 @@
 									aria-current={isActive(link.href) ? 'page' : undefined}
 									class="block rounded-md px-3 py-3.5 text-sm {isActive(link.href)
 										? 'text-link bg-sunken font-semibold'
-										: 'text-muted hover:text-strong font-medium'}">{link.label}</a
+										: 'text-muted hover:text-strong font-medium'}"
 								>
+									{link.label}
+								</a>
 							{/each}
 						</div>
 					</nav>
