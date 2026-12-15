@@ -227,25 +227,33 @@ for (const { route, map, marker, scale } of [
 			await page.locator(map).scrollIntoViewIfNeeded();
 			await expect(page.locator('.map-loading')).toBeHidden({ timeout: 15_000 });
 
-			const pin = page.locator(marker).first();
-			const face = pin.locator(`${marker}-face`);
-			const measure = () =>
-				face.evaluate((element) => {
-					const box = element.getBoundingClientRect();
-					return { x: box.x + box.width / 2, y: box.y + box.height / 2, width: box.width };
-				});
-			const before = await measure();
-
 			// The class the map sets on selection, without the camera move that a
-			// real selection makes: what is measured is the pin, not the map.
-			await pin.evaluate((element) => element.classList.add('is-active'));
-			const expected = before.width * (reducedMotion === 'reduce' ? 1 : scale);
-			await expect.poll(async () => Math.abs((await measure()).width - expected)).toBeLessThan(0.1);
+			// real selection makes. Both measurements are taken in one synchronous
+			// step with the tween off, so a scroll, a layout shift or MapLibre
+			// rounding a settled pin cannot land between them.
+			const { shift, growth } = await page
+				.locator(marker)
+				.first()
+				.evaluate((pin) => {
+					const face = pin.firstElementChild as HTMLElement;
+					face.style.transition = 'none';
+					const measure = () => {
+						const box = face.getBoundingClientRect();
+						return { x: box.x + box.width / 2, y: box.y + box.height / 2, width: box.width };
+					};
+					const before = measure();
+					pin.classList.add('is-active');
+					const after = measure();
+					return {
+						shift: Math.hypot(after.x - before.x, after.y - before.y),
+						growth: after.width / before.width
+					};
+				});
 
+			expect(growth).toBeCloseTo(reducedMotion === 'reduce' ? 1 : scale, 2);
 			// MapLibre places the button with an inline transform. Scaling the
 			// button multiplies that translation and moves the pin off its place.
-			const after = await measure();
-			expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(0.5);
+			expect(shift).toBeLessThan(0.5);
 		});
 	}
 }
