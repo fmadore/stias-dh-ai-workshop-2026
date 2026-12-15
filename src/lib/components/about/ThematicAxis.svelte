@@ -19,7 +19,7 @@
 
 {#if compact}
 	<!-- Compact card for home page: numbered, minimal -->
-	<article class="card card-hover group h-full p-7">
+	<article class="card h-full p-7">
 		<div class="flex items-start justify-between gap-4">
 			<div
 				class="bg-primary-50 dark:bg-primary-500/12 text-link flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg"
@@ -47,9 +47,7 @@
 	     for the description, which runs 29.8 characters a line and 32-38 lines
 	     per axis in French — 1.5 screens for one card. Same fix as SessionCard's
 	     time gutter, and no change from 640px up. -->
-	<article
-		class="card group overflow-hidden p-6 transition-colors hover:border-[var(--border-accent)] sm:p-8"
-	>
+	<article class="card overflow-hidden p-6 sm:p-8">
 		<div class="flex flex-col items-start gap-3 sm:flex-row sm:gap-6">
 			<div class="flex-shrink-0">
 				<!-- Fluid, like every other display size on the site. At a fixed
