@@ -206,11 +206,49 @@ test('the venue map places the venue and all three guest houses', async ({ page 
 	// The popup carries the address only: the distance belongs to the card below,
 	// where it is not competing with a pin the reader can already see.
 	await expect(popup.getByText('from STIAS')).toHaveCount(0);
-	await expect(popup.getByRole('link', { name: 'Visit website' })).toHaveAttribute(
-		'href',
-		'https://www.roosenwijn.co.za'
-	);
+	await expect(
+		popup.getByRole('link', {
+			name: 'Visit website: Roosenwijn Guest House (opens in a new tab)',
+			exact: true
+		})
+	).toHaveAttribute('href', 'https://www.roosenwijn.co.za');
 });
+
+for (const { route, map, marker, scale } of [
+	{ route: '/venue', map: '.venue-map', marker: '.venue-marker', scale: 1.2 },
+	{ route: '/participants', map: '.affiliation-map', marker: '.affiliation-marker', scale: 1.12 }
+]) {
+	for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+		test(`a selected pin on ${route} keeps its place, motion ${reducedMotion}`, async ({
+			page
+		}) => {
+			await page.emulateMedia({ reducedMotion });
+			await page.goto(`${BASE}${route}`);
+			await page.locator(map).scrollIntoViewIfNeeded();
+			await expect(page.locator('.map-loading')).toBeHidden({ timeout: 15_000 });
+
+			const pin = page.locator(marker).first();
+			const face = pin.locator(`${marker}-face`);
+			const measure = () =>
+				face.evaluate((element) => {
+					const box = element.getBoundingClientRect();
+					return { x: box.x + box.width / 2, y: box.y + box.height / 2, width: box.width };
+				});
+			const before = await measure();
+
+			// The class the map sets on selection, without the camera move that a
+			// real selection makes: what is measured is the pin, not the map.
+			await pin.evaluate((element) => element.classList.add('is-active'));
+			const expected = before.width * (reducedMotion === 'reduce' ? 1 : scale);
+			await expect.poll(async () => Math.abs((await measure()).width - expected)).toBeLessThan(0.1);
+
+			// MapLibre places the button with an inline transform. Scaling the
+			// button multiplies that translation and moves the pin off its place.
+			const after = await measure();
+			expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(0.5);
+		});
+	}
+}
 
 test('the venue map degrades without JavaScript', async ({ browser }) => {
 	const context = await browser.newContext({ javaScriptEnabled: false });

@@ -36,7 +36,10 @@
 		const markerButton = document.createElement('button');
 		markerButton.type = 'button';
 		markerButton.className = 'affiliation-marker';
-		markerButton.textContent = String(location.people.length);
+		const face = document.createElement('span');
+		face.className = 'affiliation-marker-face';
+		face.textContent = String(location.people.length);
+		markerButton.appendChild(face);
 		// No `title`: it repeated the accessible name word for word, which some
 		// screen readers then read twice. Sighted readers lose a hover tooltip
 		// with the campus name, and get it from the popup a click away and the
@@ -267,10 +270,21 @@
 		white-space: nowrap;
 	}
 
+	/* MapLibre positions the button with an inline `transform`, so the button
+	   cannot be scaled: a `transform` here loses to the inline one, and the
+	   `scale` property is applied outside it, which multiplies the translation
+	   and throws the pin off its place. The face inside is ours to scale. */
 	:global(.affiliation-marker) {
-		display: inline-flex;
+		display: block;
 		width: 2rem;
 		height: 2rem;
+		border-radius: var(--radius-full);
+	}
+
+	:global(.affiliation-marker-face) {
+		display: flex;
+		width: 100%;
+		height: 100%;
 		align-items: center;
 		justify-content: center;
 		border: 2px solid #fff;
@@ -289,15 +303,15 @@
 		transition:
 			background-color var(--duration-fast) var(--ease-standard),
 			color var(--duration-fast) var(--ease-standard),
-			transform var(--duration-fast) var(--ease-standard);
+			scale var(--duration-fast) var(--ease-standard);
 	}
 
-	:global(.affiliation-marker:hover),
-	:global(.affiliation-marker.is-active) {
-		transform: scale(1.12);
+	:global(.affiliation-marker:hover .affiliation-marker-face),
+	:global(.affiliation-marker.is-active .affiliation-marker-face) {
+		scale: 1.12;
 	}
 
-	:global(.affiliation-marker.is-active) {
+	:global(.affiliation-marker.is-active .affiliation-marker-face) {
 		background: var(--color-secondary-500);
 		color: var(--color-ink);
 	}
@@ -359,13 +373,9 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		:global(.affiliation-marker) {
-			transition: none;
-		}
-
-		:global(.affiliation-marker:hover),
-		:global(.affiliation-marker.is-active) {
-			transform: none;
+		:global(.affiliation-marker:hover .affiliation-marker-face),
+		:global(.affiliation-marker.is-active .affiliation-marker-face) {
+			scale: none;
 		}
 	}
 </style>

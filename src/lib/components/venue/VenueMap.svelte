@@ -4,6 +4,7 @@
 	import { accommodations } from '#lib/data/accommodation.ts';
 	import { createPinMap } from '#lib/utils/pin-map.svelte.ts';
 	import MapFrame from '#lib/components/shared/MapFrame.svelte';
+	import { withNewTabHint } from '#lib/components/shared/NewTabHint.svelte';
 
 	type Place = {
 		id: string;
@@ -44,6 +45,9 @@
 		// screen readers then read twice. The chip row under the map names every
 		// pin in the same colours, so a hover tooltip was not the only label.
 		markerButton.setAttribute('aria-label', m.venue_map_select({ place: place.name }));
+		const face = document.createElement('span');
+		face.className = 'venue-marker-face';
+		markerButton.appendChild(face);
 		return markerButton;
 	}
 
@@ -72,6 +76,7 @@
 		link.target = '_blank';
 		link.rel = 'noopener noreferrer';
 		link.textContent = m.visit_website();
+		link.setAttribute('aria-label', withNewTabHint(m.visit_website_of({ name: place.name })));
 		content.appendChild(link);
 
 		return content;
@@ -211,13 +216,23 @@
 
 	/* --- Markers --- */
 
+	/* The button is MapLibre's to position, through an inline `transform`; the
+	   face inside it is what grows. Scaling the button itself would either lose
+	   to that inline value or multiply its translation and move the pin. */
 	:global(.venue-marker) {
 		display: block;
-		border: 2px solid #fff;
 		border-radius: var(--radius-full);
+	}
+
+	:global(.venue-marker-face) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: 2px solid #fff;
+		border-radius: inherit;
 		box-shadow: var(--shadow-md);
 		transition:
-			transform var(--duration-fast) var(--ease-standard),
+			scale var(--duration-fast) var(--ease-standard),
 			box-shadow var(--duration-fast) var(--ease-standard);
 	}
 
@@ -226,12 +241,11 @@
 	   anchors on; a transparent ring around it takes the extra clicks. No
 	   `position` here: MapLibre's own `.maplibregl-marker` makes the button
 	   absolute, which is what this ring is placed against, and setting it would
-	   tie with that rule on specificity. The inset is measured from inside the
-	   2px border, hence the extra 2px: 17.6px + 2 × 6px is a 25.6px target. */
+	   tie with that rule on specificity. 17.6px + 2 × 4px is a 25.6px target. */
 	:global(.venue-marker)::before {
 		content: '';
 		position: absolute;
-		inset: calc(-0.25rem - 2px);
+		inset: -0.25rem;
 		border-radius: inherit;
 	}
 
@@ -242,18 +256,24 @@
 	:global(.venue-marker.is-venue) {
 		width: 1.5rem;
 		height: 1.5rem;
+	}
+
+	:global(.venue-marker.is-venue .venue-marker-face) {
 		background: var(--color-secondary-500);
 	}
 
 	:global(.venue-marker.is-stay) {
 		width: 1.1rem;
 		height: 1.1rem;
+	}
+
+	:global(.venue-marker.is-stay .venue-marker-face) {
 		background: var(--color-primary-600);
 	}
 
-	:global(.venue-marker:hover),
-	:global(.venue-marker.is-active) {
-		transform: scale(1.2);
+	:global(.venue-marker:hover .venue-marker-face),
+	:global(.venue-marker.is-active .venue-marker-face) {
+		scale: 1.2;
 		box-shadow: var(--shadow-lg);
 	}
 
@@ -298,13 +318,9 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		:global(.venue-marker) {
-			transition: none;
-		}
-
-		:global(.venue-marker:hover),
-		:global(.venue-marker.is-active) {
-			transform: none;
+		:global(.venue-marker:hover .venue-marker-face),
+		:global(.venue-marker.is-active .venue-marker-face) {
+			scale: none;
 		}
 	}
 </style>
