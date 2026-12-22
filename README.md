@@ -12,7 +12,7 @@ recordings, galleries or attendance claims are outside its agreed scope.
 ## Stack
 
 - [SvelteKit 3](https://svelte.dev/docs/kit) with Svelte 5, prerendered to a fully static site (`@sveltejs/adapter-static`) and deployed to GitHub Pages
-- [Tailwind CSS 4](https://tailwindcss.com) with a custom design-token theme in `src/app.css`
+- [Tailwind CSS 4](https://tailwindcss.com) with a custom design-token theme; `src/app.css` imports the sheets in `src/styles/` (tokens, base, components, links, motion, print), and their order matters
 - [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) for EN/FR i18n (messages in `messages/{en,fr}.json`, compiled by the `prepare` script)
 
 ## Development
@@ -27,6 +27,7 @@ npm run preview    # serve the production build locally
 npm run check      # svelte-check (app, tests, configs) + script TypeScript checks
 npm run check:scripts # build-script TypeScript checks only (after npm ci)
 npm run lint       # eslint
+npm run test:coverage # unit tests with a coverage report
 npm run format     # prettier --write
 ```
 
@@ -35,7 +36,8 @@ the content data — author ids, programme references, image paths and valid
 schedule dates/times), so data errors fail before Vite starts, then generates
 the CFP and calendar downloads. After the build it runs
 `scripts/smoke-test.mjs` (French pages really prerendered in French, sitemap
-complete, manifest icons and the robots.txt sitemap present). Generated internal links and their HTML fragments are checked by `scripts/check-links.mjs`, and `scripts/check-bundle-size.mjs` enforces asset budgets. All four checks fail the build on problems and run in CI.
+complete, manifest icons and the robots.txt sitemap present, descriptions free of
+Markdown, structured data valid for the archive state). Generated internal links and their HTML fragments are checked by `scripts/check-links.mjs`, and `scripts/check-bundle-size.mjs` enforces asset budgets. All four checks fail the build on problems and run in CI.
 
 ## Testing
 
@@ -49,9 +51,9 @@ npm run build
 npm run test:e2e
 ```
 
-The Chromium suite covers navigation, programme, content, maps, accessibility
-and resilience. Firefox and WebKit run seven focused navigation, language,
-storage and filter checks each. PDF export tests run in Chromium only.
+The Chromium suite covers navigation, programme, content, maps, accessibility,
+resilience and layout shift. Firefox and WebKit run the seven tests tagged
+`@smoke` (navigation, language, storage and filters). PDF export tests run in Chromium only.
 Routine map tests use the real renderer with a local empty style, so they do
 not require external tiles. Run `npm run test:e2e:live` after a build to test
 the actual provider, or dispatch the separate **Live map provider integration**
@@ -69,7 +71,9 @@ Content registries live in `src/lib/data/`. Build-time server loaders reduce
 them through `src/lib/server/views.ts` into the counts, listings, bylines and
 programme casts needed by each page. Detail pages render Markdown at build
 time; full biographies and abstracts are not sent to unrelated routes.
-Directory search loads its full-text index only when a reader searches.
+Directory search loads its full text only when a reader searches: the papers
+page fetches `search-index/abstracts.json`, the participants page also
+`search-index/bios.json`.
 These are SvelteKit **build-time** server modules: the deployed site has no
 running application server or database.
 

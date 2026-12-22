@@ -52,27 +52,27 @@ typography:
     lineHeight: 1.25
     letterSpacing: '-0.012em'
   lede:
-    fontFamily: "'Outfit Variable', system-ui, -apple-system, sans-serif"
+    fontFamily: "'Outfit Variable', 'Outfit Fallback', system-ui, -apple-system, sans-serif"
     fontSize: '1.0625rem'
     fontWeight: 300
     lineHeight: 1.65
   prose:
-    fontFamily: "'Outfit Variable', system-ui, -apple-system, sans-serif"
+    fontFamily: "'Outfit Variable', 'Outfit Fallback', system-ui, -apple-system, sans-serif"
     fontSize: '1.0625rem'
     fontWeight: 400
     lineHeight: 1.72
   eyebrow:
-    fontFamily: "'Outfit Variable', system-ui, -apple-system, sans-serif"
+    fontFamily: "'Outfit Variable', 'Outfit Fallback', system-ui, -apple-system, sans-serif"
     fontSize: '0.75rem'
     fontWeight: 500
     letterSpacing: '0.18em'
   meta:
-    fontFamily: "'Outfit Variable', system-ui, -apple-system, sans-serif"
+    fontFamily: "'Outfit Variable', 'Outfit Fallback', system-ui, -apple-system, sans-serif"
     fontSize: '0.75rem'
     fontWeight: 600
     letterSpacing: '0.16em'
   badge:
-    fontFamily: "'Outfit Variable', system-ui, -apple-system, sans-serif"
+    fontFamily: "'Outfit Variable', 'Outfit Fallback', system-ui, -apple-system, sans-serif"
     fontSize: '0.6875rem'
     fontWeight: 600
     letterSpacing: '0.16em'
@@ -230,7 +230,7 @@ Surface, ink, border, accent, link, eyebrow and focus roles are declared once on
 ## Typography
 
 **Display Font:** Instrument Serif (with Georgia, Times New Roman fallbacks) — self-hosted, 400 and 400-italic only, latin subset preloaded.
-**Body Font:** Outfit (with system-ui, -apple-system fallbacks) — self-hosted as the variable build (one file per subset, registered as `'Outfit Variable'`), set at 300/400/500/600 only.
+**Body Font:** Outfit (with system-ui, -apple-system fallbacks) — self-hosted as the variable build (one file per subset, registered as `'Outfit Variable'`), set at 300/400/500/600 only. The latin subset is preloaded, and `'Outfit Fallback'` (a local sans scaled to Outfit's metrics, in `tokens.css`) stands in until it arrives so that the swap moves no lines; `tests/e2e/layout-shift.spec.ts` guards it.
 **Numerals:** Outfit with `font-variant-numeric: tabular-nums` wherever figures align (filter counts, session times).
 
 **Character:** A high-contrast editorial serif against a geometric humanist sans. The serif is used at one weight and allowed to get very large; the sans does all the small, dense, functional work. Body text carries `font-feature-settings: 'ss01', 'cv11'` for a single-storey lowercase g and straight-sided digits, which keeps Outfit from reading generically.
@@ -275,7 +275,7 @@ Breakpoints are Tailwind's defaults, and three of them do real work: **640px**, 
 
 ### Named Rules
 
-**The Three Containers Rule.** Pick one of the three containers. A bespoke `max-width` on a page wrapper is a system violation — if none of the three fits, the missing one is a token, not a one-off. This governs page wrappers; three inner copy blocks (the hero's, the map's intro, the home page's centred section intro) set their own width inside a container, which is a different thing and is fine.
+**The Three Containers Rule.** Pick one of the three containers. A bespoke `max-width` on a page wrapper is a system violation — if none of the three fits, the missing one is a token, not a one-off. This governs page wrappers; inner copy blocks (the hero's, the map's intro) set their own width inside a container, which is a different thing and is fine. One page keeps one left edge: its header and its sections share a container (`PageHeader`'s `width`), with only the navigation, the exits and the footer on `container-page`.
 
 **The Anchor Clearance Rule.** Anything that changes the height of fixed or sticky chrome changes its token, never a hard-coded offset. `--nav-height` is the header's **outer** height — the navbar's inner row is `calc(var(--nav-height) - 1px)`, so the header's own hairline is inside the number rather than added to it. `--day-bar-height` did the same job for the literal `scroll-mt-28` that used to guess at it.
 
@@ -337,6 +337,7 @@ Tailwind's preflight sets `cursor: default` on `button`, so a base rule restores
 - **`.card-hover`** is a modifier, not a clone: `lg` shadow, −2px translate, border shifts to brass at 45%.
 - **`.card-link`** stretches a pseudo-element over the whole card so the lift is actually clickable, and carries the focus ring. Put it on the single real link inside the card; do not add a duplicate "read more" tab stop.
 - A card whose footer must align with its siblings needs every level between the card and that footer to stretch, not just the grid. Two organiser cards the grid had already equalised sat 195px apart on their link rows because each intermediate wrapper stopped at its content.
+- Person cards keep the portrait beside the name at phone width, and text left-aligned. Organiser biographies are clamped to five lines below 640px, with a visible "Read the biography" link; they print in full.
 
 ### Inputs / Fields
 
