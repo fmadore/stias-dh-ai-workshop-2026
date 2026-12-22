@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Session, SessionCast } from '#lib/types/index.ts';
 	import { t, localePath } from '#lib/utils/i18n.ts';
+	import { languageCode } from '#lib/utils/localized-paths.ts';
 	import * as m from '#lib/paraglide/messages.js';
 	import { sessionLabel } from '#lib/utils/session-label.ts';
 	import { sessionAnchor, sessionTimes } from '#lib/utils/schedule.ts';
@@ -17,10 +18,7 @@
 		cast = { speakers: [], papers: [] }
 	}: { session: Session; date: string; panelNumber?: number; cast?: SessionCast } = $props();
 
-	// Three treatments, not six tinted badges. Keynote gold, panel teal-10,
-	// plenary teal-5, discussion teal-8 and social gold-8 were three
-	// near-identical teals nobody was going to decode; meanwhile a tea break
-	// carried the same border, padding and badge grammar as a keynote.
+	// Three treatments rather than a tint per type (DESIGN.md, "Session Row").
 	const treatment = $derived(
 		session.type === 'break' ? 'interlude' : session.type === 'social' ? 'social' : 'session'
 	);
@@ -34,9 +32,8 @@
 	const isKeynote = $derived(session.type === 'keynote');
 	const isDiscussion = $derived(session.type === 'discussion');
 
-	// Every panel and keynote had a chair — scripts/check-data.ts fails the
-	// build otherwise — so the line shows whenever a name is known, and the
-	// "to be confirmed" fallback it used to carry is gone with the open call.
+	// check-data.ts fails the build when a panel or keynote has no chair, so the
+	// line needs no "to be confirmed" fallback.
 	const chairPerson = $derived(cast.chair);
 	const chairName = $derived(chairPerson?.name ?? session.chairName);
 
@@ -53,9 +50,8 @@
 
 	const anchor = $derived(sessionAnchor(session.id));
 	const times = $derived(sessionTimes(session.time));
-	// Twenty-odd permalinks used to share one name, "Link to this session",
-	// which a screen reader's links list shows as twenty identical rows. The
-	// session's name and slot make each one say where it goes.
+	// The session's name and slot, so a screen reader's list of links does not
+	// show twenty identical rows.
 	const anchorLabel = $derived(
 		m.session_anchor_label({
 			session: heading || typeLabel,
@@ -65,18 +61,11 @@
 </script>
 
 <!--
-	Marks remote participation. After a lone name — a keynote speaker, a chair —
-	it belongs to that person. After a paper it trails the whole author list
-	rather than the one author it applies to: wedged between the first author
-	and the second it split the list in two, and a four-author line already
-	wraps, so the badge landed mid-sentence with names either side of it. Only
-	one author per paper is ever remote, and at the end of the line the badge
-	reads as what a reader wants from it here — this paper is given online.
+	Marks remote participation. After a lone name it belongs to that person;
+	after a paper it trails the whole author list, where it reads as "this paper
+	is given online" instead of splitting the names in two.
 -->
 {#snippet onlineBadge()}
-	<!-- No `title`: it read "Taking part online" against a badge that already
-	     says ONLINE, so the clarification existed for pointer users only, on the
-	     surface most read by touch. The visible label carries the meaning. -->
 	<span class="online-badge">
 		<Video size={11} strokeWidth={2.25} aria-hidden="true" />
 		{m.session_online()}
@@ -85,14 +74,8 @@
 
 {#if treatment === 'interlude'}
 	<!-- A break is a quiet dashed rule: no badge, no card, no serif. -->
-	<!-- The same derived offset as the session row below: without it a break
-	     anchor landed on the global scroll-padding-top alone, which clears the
-	     header but not the programme's own sticky day bar — 41px behind it at
-	     375px. --day-bar-height is that bar's declared height.
-
-	     border-b, not border-y: the session above already draws a solid rule on
-	     its own bottom edge, so border-y stacked a dashed hairline directly on
-	     it at all ten session→break boundaries. -->
+	<!-- The same anchor offset as a session row, to clear the sticky day bar.
+	     border-b only: the session above already draws a rule on its bottom edge. -->
 	<div
 		id={anchor}
 		class="border-subtle interlude-row flex scroll-mt-[var(--day-bar-height)] items-baseline border-b border-dashed py-2.5 last:border-b-0"
@@ -113,16 +96,9 @@
 			: ''}"
 	>
 		<div class="session-row">
-			<!-- Start time leads, end time recedes. Outfit with tabular-nums, not
-			     font-mono: DESIGN.md names session times as a tabular-Outfit site,
-			     and the mono stack was resolving to whatever face the OS supplied
-			     (Consolas / SF Mono) in the most repeated position on the site.
-			     tabular-nums keeps the column aligned without a third family.
-
-			     Below 640px the time is a line above the title rather than a side
-			     gutter: the gutter cost 97px of a 343px card and squeezed titles to
-			     23 characters a line over 4.8 lines each. Times still lead the row
-			     and still align on the left edge, so scanning a day survives. -->
+			<!-- Start time leads, end time recedes, in tabular Outfit so the column
+			     aligns. Below 640px the time is a line above the title: a side
+			     gutter squeezed titles to 23 characters a line. -->
 			<div class="session-time flex-shrink-0">
 				<div class="text-strong text-sm tabular-nums">{times[0]}</div>
 				{#if times[1]}
@@ -133,11 +109,8 @@
 			<div class="min-w-0 flex-1">
 				<div class="mb-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
 					<span class={treatment === 'social' ? 'text-meta' : 'text-eyebrow'}>{typeLabel}</span>
-					<!-- The site invites anyone to follow the workshop on Teams, so a
-					     slot that is not streamed has to say so here rather than let
-					     someone sit in an empty meeting waiting for it. Muted, like the
-					     room, not a gold badge: the gold pill means "taking part
-					     online", and this is its opposite. -->
+					<!-- Muted, not a gold badge: the gold pill means "taking part online",
+					     and this is its opposite. -->
 					{#if session.inPersonOnly}
 						<span class="text-muted inline-flex items-center gap-1 text-xs">
 							<VideoOff size={11} strokeWidth={2} aria-hidden="true" />
@@ -167,10 +140,8 @@
 							{/if}
 						</span>
 					{/if}
-					<!-- Per-session anchor: until now you could not send anyone a
-					     link to Tuesday's panel. Sizing, resting visibility and colour
-					     are in the scoped block — a hover-revealed 12px target is a
-					     desktop affordance on the page most often read on a phone. -->
+					<!-- Per-session permalink; its size and resting visibility are in the
+					     scoped block. -->
 					<a href="#{anchor}" class="session-anchor" aria-label={anchorLabel}>
 						<LinkIcon size={12} strokeWidth={2} aria-hidden="true" />
 					</a>
@@ -234,9 +205,8 @@
 				{/if}
 
 				{#if isPanel && papers.length > 0}
-					<!-- space-y-3, not 2.5: at 10px the author link on one paper and the
-					     title link on the next left 23px of safe clickable space between
-					     them, one pixel under SC 2.5.8's floor. 12px makes it 25px. -->
+					<!-- space-y-3 leaves 25px between one paper's author link and the next
+					     title; SC 2.5.8 asks for 24. -->
 					<ul class="mt-3 space-y-3">
 						{#each papers as paper (paper.id)}
 							{@const authors = paper.authors}
@@ -249,12 +219,10 @@
 									{paper.title}
 								</a>
 								<span class="session-lang" lang={paper.language}>
-									{paper.language === 'fr' ? 'FR' : 'EN'}
+									{languageCode(paper.language)}
 								</span>
 								{#if authors.length > 0}
-									<!-- mt-1.5, not mt-0.5: the author links are 15px tall and sat
-									     4px under the title link, which leaves 23px of safe clickable
-									     space where SC 2.5.8 asks for 24. -->
+									<!-- mt-1.5 for the same 24px of clickable space. -->
 									<span class="text-muted mt-1.5 block text-xs">
 										<!-- A credited co-author has no page of their own — we hold only
 										     their name — so they print unlinked among the authors who do. -->
@@ -294,10 +262,7 @@
 		color: var(--ink-subtle);
 	}
 
-	/* A break stays one line at every width — it is a time and three words. Its
-	   gap tracks .session-row's so the label starts on the same x as a session's
-	   content column; at gap-4 against the row's 1.25rem they sat 4px apart,
-	   staggering the one column this layout exists to make scannable. */
+	/* The gap tracks .session-row's, so both labels start on the same x. */
 	.interlude-row {
 		gap: 1rem;
 	}
@@ -333,23 +298,10 @@
 		}
 	}
 
-	/* The session permalink. It was `opacity-0` until `group-hover` on a 12x12
-	   box: three separate failures on the device this page is actually read on.
-	   Hover does not exist on a phone, so the control was invisible; 12x12 is
-	   half of WCAG 2.5.8's 24x24 minimum; and at 50% alpha it measured 1.16:1
-	   against the dark card, which is not a control that is merely hard to see
-	   but one that is not there.
-
-	   - 1.5rem square satisfies 2.5.8 outright, so no spacing exception is
-	     needed from the eyebrow beside it or the heading below.
-	   - The negative block margin absorbs the growth back into the 18px eyebrow
-	     row, so 20 sessions do not each gain 6px of height.
-	   - margin-inline-start: auto sends it to the right edge. On touch, where it
-	     is visible at rest, that puts it in the thumb's reach and out of the
-	     label cluster; down the page the 20 of them line up as one rail rather
-	     than sitting at 20 different x positions.
-	   - The mixes are the ones the link-affordance pass measured on this same
-	     card surface: 65% light, 60% dark, both clearing 3:1 (SC 1.4.11). */
+	/* The session permalink. 1.5rem square meets SC 2.5.8 outright, the negative
+	   block margin absorbs that height back into the eyebrow row, and the auto
+	   margin lines the permalinks up as one rail down the right edge. The mixes
+	   clear 3:1 on the card. */
 	.session-anchor {
 		display: inline-flex;
 		align-items: center;
@@ -376,9 +328,8 @@
 		opacity: 1;
 	}
 
-	/* Coarse pointers get it at rest, because there is no hover to reveal it
-	   with. `any-hover: none` rather than `hover: none` so a laptop that also
-	   has a touchscreen keeps the desktop behaviour it has a mouse for. */
+	/* No hover to reveal it with. `any-hover`, so a laptop that also has a
+	   touchscreen keeps the desktop behaviour. */
 	@media (any-hover: none) {
 		.session-anchor {
 			opacity: 1;
@@ -393,12 +344,6 @@
 	:global(.dark) .session-anchor:focus-visible {
 		color: var(--color-primary-300);
 	}
-
-	/* The links here take .link-underline (sessions, papers, people) and
-	   .link-quiet (the external venue and profile links, whose glyph is the
-	   resting cue) from app.css. 67 of this page's 91 links were once
-	   indistinguishable from the text around them at rest, on the surface most
-	   often read on a phone, which is where that treatment started. */
 
 	.session-paper {
 		padding-left: 0.75rem;
@@ -419,13 +364,9 @@
 		display: inline-block;
 		margin-left: 0.4rem;
 		font-family: var(--font-sans);
-		/* 11px is the documented floor; this and .online-badge were the only
-		   10px type on the site, on the surface most often read on a phone. */
 		font-size: var(--text-badge);
 		font-weight: 600;
-		/* 0.16em: the badge role's tracking, shared with the EN/FR chip on
-		   PaperCard and the language switcher. Uppercase needs positive
-		   tracking, and one chip should not have three renderings. */
+		/* The badge role's tracking, as on PaperCard's EN/FR mark. */
 		letter-spacing: 0.16em;
 		vertical-align: 0.1em;
 		color: var(--color-primary-700);

@@ -1,0 +1,42 @@
+/* Resting link affordances (DESIGN.md, "The Resting Affordance Rule"). The
+   underline mixes are measured: 65% light and 60% dark clear 3:1 on the raised
+   card. --link-underline-weight steps up with display type.
+
+   Unlayered, because the hover colour has to outrank a text-colour utility on
+   the same element; the resting colour is left to inheritance or that utility. */
+.link-underline {
+	text-decoration-line: underline;
+	text-decoration-color: color-mix(in oklab, var(--color-primary-600) 65%, transparent);
+	text-decoration-thickness: var(--link-underline-weight, 1px);
+	text-underline-offset: var(--link-underline-offset, 0.2em);
+	transition:
+		color var(--duration-fast) var(--ease-standard),
+		text-decoration-color var(--duration-fast) var(--ease-standard);
+}
+.dark .link-underline {
+	text-decoration-color: color-mix(in oklab, var(--color-primary-300) 60%, transparent);
+}
+/* `.link-group` puts the state on an ancestor: the paper page's author link
+   wraps the name and the affiliation, and only the name is ruled. */
+.link-underline:is(:hover, :focus-visible),
+.link-group:is(:hover, :focus-visible) .link-underline {
+	color: var(--color-primary-700);
+	text-decoration-color: currentColor;
+}
+.dark .link-underline:is(:hover, :focus-visible),
+.dark .link-group:is(:hover, :focus-visible) .link-underline {
+	color: var(--color-primary-300);
+}
+
+/* The quiet variant: no rule, just the colour change — for names that are
+   already headings, and for links whose external-link glyph is the resting
+   cue (an underline would run straight through it). */
+.link-quiet {
+	transition: color var(--duration-fast) var(--ease-standard);
+}
+.link-quiet:is(:hover, :focus-visible) {
+	color: var(--color-primary-700);
+}
+.dark .link-quiet:is(:hover, :focus-visible) {
+	color: var(--color-primary-300);
+}

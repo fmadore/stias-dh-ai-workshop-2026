@@ -1,0 +1,512 @@
+/* In @layer components so Tailwind utilities win over them (`md:hidden` has to
+   beat a component's own `display`). */
+@layer components {
+	/* --- Typography utilities --- */
+	.text-eyebrow {
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
+		font-weight: 500;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		/* --eyebrow-ink resolves to --accent-ink on paper (not secondary-600:
+		   the latter is ~3.7:1 on cream) and to pale teal inside .on-inverse */
+		color: var(--eyebrow-ink);
+	}
+
+	.text-meta {
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--ink-subtle);
+	}
+
+	.text-display {
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: var(--step-display);
+		line-height: 1.04;
+		letter-spacing: -0.025em;
+	}
+
+	.text-page-title {
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: var(--step-page);
+		line-height: 1.08;
+		letter-spacing: -0.022em;
+	}
+
+	.text-section {
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: var(--step-section);
+		line-height: 1.15;
+		letter-spacing: -0.018em;
+	}
+
+	/* An author's subhead inside an abstract takes the same step. */
+	.text-card-title,
+	.prose .prose-subhead {
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: var(--step-card);
+		line-height: 1.25;
+		letter-spacing: -0.012em;
+	}
+
+	.text-lede {
+		font-family: var(--font-sans);
+		font-weight: 300;
+		font-size: var(--text-reading);
+		line-height: 1.65;
+		color: var(--ink-subtle);
+		max-inline-size: var(--measure-lede);
+	}
+
+	/* 400, not 300: Outfit Light reads washed out on cream at reading sizes.
+	   `.prose` is rendered rich text: the paper abstract. */
+	.text-prose,
+	.prose {
+		font-family: var(--font-sans);
+		font-weight: 400;
+		font-size: 1rem;
+		line-height: 1.72;
+		color: var(--ink-body);
+		max-inline-size: var(--measure-prose);
+	}
+	@media (min-width: 640px) {
+		.text-prose,
+		.prose {
+			font-size: var(--text-reading);
+		}
+	}
+
+	/* The measure alone, for reading text with its own size and colour. */
+	.measure-prose {
+		max-inline-size: var(--measure-prose);
+	}
+
+	/* No `.prose p { margin: 0 }` reset: it would outrank this rule and close up
+	   every abstract. Preflight has already zeroed the margins. */
+	.prose > * + * {
+		margin-block-start: var(--space-stack);
+	}
+	.prose strong {
+		font-weight: 600;
+		color: var(--ink-strong);
+	}
+	.prose em {
+		font-style: italic;
+	}
+
+	/* An author's own section heading (see `renderAbstract`): closer to the text
+	   below than above, and the bold run goes back to 400. */
+	.prose .prose-subhead {
+		color: var(--ink-strong);
+	}
+	.prose .prose-subhead strong {
+		font-weight: 400;
+	}
+	.prose > .prose-subhead + * {
+		margin-block-start: 0.5rem;
+	}
+	.prose > * + .prose-subhead {
+		margin-block-start: 2.25rem;
+	}
+	.prose a {
+		color: var(--link);
+		text-decoration: underline;
+		text-decoration-color: color-mix(in oklab, var(--link) 30%, transparent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+		transition: color var(--duration-fast) var(--ease-standard);
+	}
+	.prose a:hover {
+		color: var(--link-hover);
+		text-decoration-color: currentColor;
+	}
+
+	/* --- Containers --- */
+	.container-page,
+	.container-wide,
+	.container-readable {
+		margin-inline: auto;
+		width: 100%;
+		padding-inline: 1rem;
+	}
+	.container-page {
+		max-width: 80rem;
+	}
+	.container-wide {
+		max-width: 72rem;
+	}
+	.container-readable {
+		max-width: 56rem;
+	}
+	@media (min-width: 640px) {
+		.container-page,
+		.container-wide,
+		.container-readable {
+			padding-inline: 1.5rem;
+		}
+	}
+	@media (min-width: 1024px) {
+		.container-page,
+		.container-wide,
+		.container-readable {
+			padding-inline: 2rem;
+		}
+	}
+
+	/* --- Section rhythm --- */
+	.section-pad {
+		padding-block: var(--space-section);
+	}
+	.section-pad-lg {
+		padding-block: var(--space-section-lg);
+	}
+	/* How every page ends. */
+	.page-end {
+		padding-block-end: var(--space-section);
+	}
+
+	/* How every page begins, and the interval between its blocks. .page-body is
+	   padding so it cannot collapse into the header band; .block-flow owns the
+	   gap so a section behind an {#if} cannot forget its own. */
+	.page-body {
+		padding-block-start: var(--space-block);
+	}
+	.block-flow > * + * {
+		margin-block-start: var(--space-block);
+	}
+
+	/* --- Typography helpers shared by cards --- */
+	.text-bio {
+		font-size: var(--text-ui);
+		line-height: 1.625;
+		font-weight: 400;
+		color: var(--ink-body);
+	}
+
+	/* --- Language badge (paper cards + paper detail page) --- */
+	.language-badge {
+		display: inline-flex;
+		align-items: center;
+		font-family: var(--font-sans);
+		font-size: var(--text-badge);
+		font-weight: 600;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--color-primary-700);
+		background-color: color-mix(in oklab, var(--color-primary-500) 10%, transparent);
+		padding: 0.3rem 0.625rem;
+		border-radius: var(--radius-full);
+	}
+	.dark .language-badge {
+		color: var(--color-primary-200);
+		background-color: color-mix(in oklab, var(--color-primary-500) 18%, transparent);
+	}
+
+	/* --- Surfaces. The card owns its border. --- */
+	.card {
+		position: relative;
+		background-color: var(--surface-raised);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+		box-shadow: var(--shadow-sm);
+		transition:
+			box-shadow var(--duration-base) var(--ease-standard),
+			transform var(--duration-base) var(--ease-standard),
+			border-color var(--duration-base) var(--ease-standard);
+	}
+
+	/* A modifier of .card. */
+	.card-hover:hover {
+		box-shadow: var(--shadow-lg);
+		transform: translateY(-2px);
+		border-color: var(--border-accent);
+	}
+
+	/* Makes the whole card the hit area. Put it on the one real link inside, and
+	   add no second link to the same place. */
+	.card-link::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+
+	/* A bordered notice, with an icon. */
+	.callout {
+		display: flex;
+		gap: 0.75rem;
+		align-items: flex-start;
+		padding: 1rem 1.25rem;
+		border: 1px solid var(--border-accent);
+		border-radius: var(--radius-lg);
+		background-color: color-mix(in oklab, var(--accent) 6%, transparent);
+	}
+
+	/* --- Buttons --- */
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		font-family: var(--font-sans);
+		font-weight: 500;
+		font-size: var(--text-ui);
+		line-height: 1;
+		border-radius: var(--radius-lg);
+		padding: 0.75rem 1.25rem;
+		/* The touch floor, on .btn so that every variant inherits it. */
+		min-height: 2.75rem;
+		cursor: pointer;
+		white-space: nowrap;
+		transition:
+			background-color var(--duration-base) var(--ease-standard),
+			color var(--duration-base) var(--ease-standard),
+			border-color var(--duration-base) var(--ease-standard),
+			box-shadow var(--duration-base) var(--ease-standard),
+			transform var(--duration-base) var(--ease-standard);
+	}
+	.btn:disabled {
+		opacity: 0.55;
+		cursor: not-allowed;
+		transform: none !important;
+		box-shadow: none !important;
+	}
+
+	.btn-sm {
+		font-size: var(--text-ui-sm);
+		padding: 0.625rem 0.875rem;
+		border-radius: var(--radius-md);
+	}
+
+	.btn-primary {
+		background-color: var(--color-primary-600);
+		color: #fff;
+		box-shadow: var(--shadow-xs);
+	}
+	.btn-primary:hover:not(:disabled) {
+		background-color: var(--color-primary-700);
+		box-shadow: var(--shadow-md);
+		transform: translateY(-1px);
+	}
+
+	/* Solid gold: once per page (DESIGN.md, "The One Gold Moment Rule"). Ink, not
+	   white, because gold is a light tone. */
+	.btn-accent {
+		background-color: var(--color-secondary-500);
+		color: var(--color-ink);
+		box-shadow: var(--shadow-xs);
+	}
+	.btn-accent:hover:not(:disabled) {
+		background-color: var(--color-secondary-400);
+		box-shadow: var(--shadow-md);
+		transform: translateY(-1px);
+	}
+
+	/* Outline and text buttons for use on the dark hero, where the teal
+	   .btn-secondary has nothing to sit against. */
+	.btn-on-dark {
+		background-color: transparent;
+		color: var(--color-primary-50);
+		border: 1.5px solid color-mix(in oklab, var(--color-primary-100) 40%, transparent);
+	}
+	.btn-on-dark:hover:not(:disabled) {
+		background-color: color-mix(in oklab, var(--color-primary-100) 12%, transparent);
+		border-color: color-mix(in oklab, var(--color-primary-100) 65%, transparent);
+	}
+
+	.btn-quiet-on-dark {
+		background-color: transparent;
+		color: color-mix(in oklab, var(--color-primary-100) 82%, transparent);
+		padding-inline: 0.375rem;
+	}
+	.btn-quiet-on-dark:hover:not(:disabled) {
+		color: #fff;
+	}
+
+	.btn-secondary {
+		background-color: transparent;
+		color: var(--color-primary-700);
+		border: 1.5px solid var(--color-primary-500);
+	}
+	.dark .btn-secondary {
+		color: var(--color-primary-300);
+	}
+	.btn-secondary:hover:not(:disabled) {
+		background-color: color-mix(in oklab, var(--color-primary-500) 10%, transparent);
+		border-color: var(--color-primary-600);
+	}
+	.dark .btn-secondary:hover:not(:disabled) {
+		background-color: color-mix(in oklab, var(--color-primary-400) 14%, transparent);
+	}
+
+	.btn-ghost {
+		background-color: transparent;
+		color: var(--color-ink-muted);
+		border-radius: var(--radius-full);
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0.625rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition:
+			background-color var(--duration-fast) var(--ease-standard),
+			color var(--duration-fast) var(--ease-standard);
+	}
+	.dark .btn-ghost {
+		color: var(--color-surface-400);
+	}
+	.btn-ghost:hover:not(:disabled) {
+		background-color: color-mix(in oklab, var(--color-ink) 6%, transparent);
+		color: var(--color-ink);
+	}
+	.dark .btn-ghost:hover:not(:disabled) {
+		background-color: color-mix(in oklab, var(--color-surface-100) 8%, transparent);
+		color: var(--color-surface-100);
+	}
+
+	/* --- Links --- */
+	/* The link tokens carry the theme. */
+	.link-inline {
+		color: var(--link);
+		transition: color var(--duration-fast) var(--ease-standard);
+		text-decoration: underline;
+		text-decoration-color: color-mix(in oklab, var(--link) 30%, transparent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+	}
+	.dark .link-inline {
+		text-decoration-color: color-mix(in oklab, var(--link) 35%, transparent);
+	}
+	.link-inline:hover {
+		color: var(--link-hover);
+		text-decoration-color: currentColor;
+	}
+
+	.link-arrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		font-family: var(--font-sans);
+		font-weight: 500;
+		color: var(--color-primary-700);
+		transition: color var(--duration-fast) var(--ease-standard);
+	}
+	/* Scoped to the anchor: .link-arrow also dresses a non-interactive <span> on
+	   the paper page, which keeps its own height. */
+	a.link-arrow {
+		min-height: 2.75rem;
+	}
+	.dark .link-arrow {
+		color: var(--color-primary-300);
+	}
+	.link-arrow:hover {
+		color: var(--color-primary-500);
+	}
+	.link-arrow svg {
+		transition: transform var(--duration-base) var(--ease-standard);
+	}
+	.link-arrow:hover svg {
+		transform: translateX(3px);
+	}
+
+	/* --- Accent rule — replaces multi-color gradient bars --- */
+	.accent-rule {
+		display: block;
+		width: 2.75rem;
+		height: 2px;
+		background-color: var(--color-secondary-500);
+		border-radius: var(--radius-full);
+	}
+
+	/* ============================================================
+   GRAIN / NOISE TEXTURE
+   ============================================================ */
+	.grain::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		opacity: 0.035;
+		pointer-events: none;
+		background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+		background-repeat: repeat;
+		background-size: 256px 256px;
+		z-index: 1;
+	}
+	.dark .grain::before {
+		opacity: 0.06;
+	}
+
+	/* ============================================================
+   SCROLL REVEAL — respects reduced motion.
+   Content is visible until its own observer has started. Merely running
+   the inline theme script must not hide it if an application chunk fails.
+   ============================================================ */
+	.scroll-reveal.reveal-pending {
+		opacity: 0;
+		transform: translateY(16px);
+		transition:
+			opacity var(--duration-reveal) var(--ease-expressive),
+			transform var(--duration-reveal) var(--ease-expressive);
+		will-change: opacity, transform;
+	}
+	.scroll-reveal.reveal-pending.visible {
+		opacity: 1;
+		transform: translate(0, 0);
+		will-change: auto;
+	}
+
+	.animate-fade-rise {
+		animation: fade-rise var(--duration-slow) var(--ease-expressive) forwards;
+	}
+
+	/* ============================================================
+   DROP CAP
+   ============================================================ */
+	.drop-cap::first-letter {
+		font-family: var(--font-display);
+		float: left;
+		font-size: 3em;
+		line-height: 0.9;
+		margin-right: 0.1em;
+		margin-top: 0.1em;
+		color: var(--color-primary-600);
+		font-feature-settings: 'ss01';
+	}
+	.dark .drop-cap::first-letter {
+		color: var(--color-secondary-400);
+	}
+}
+
+@keyframes fade-rise {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.tabular-nums {
+	font-variant-numeric: tabular-nums;
+	font-feature-settings: 'tnum';
+}
+
+/* Unlayered, to outrank the theme-generated bg-cream utility. Aliases of the
+   page/sunken roles: prefer bg-page / bg-sunken in new markup. */
+.bg-cream {
+	background-color: var(--surface-page);
+}
+.bg-cream-dark {
+	background-color: var(--surface-sunken);
+}
