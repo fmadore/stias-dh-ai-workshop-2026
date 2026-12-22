@@ -19,7 +19,7 @@ import {
 	presentationSchema
 } from '#lib/utils/citations.ts';
 import { langEntries, resolveAbstract } from '#lib/utils/i18n.ts';
-import { localizedPath } from '#lib/utils/localized-paths.ts';
+import { localizedPath, routeLocale } from '#lib/utils/localized-paths.ts';
 import { renderAbstract } from '#lib/utils/markdown.ts';
 import { getPlacements } from '#lib/server/placement.ts';
 import { META_DESCRIPTION_LENGTH, detailBreadcrumbs } from '#lib/utils/structured-data.ts';
@@ -41,7 +41,7 @@ export const entries: EntryGenerator = () => {
 // used to serialise the markdown source alongside it, and every author's bio.
 export const load: PageServerLoad = ({ params }) => {
 	const presentation = getPresentation(params.slug);
-	const locale = params.lang === 'fr' ? 'fr' : 'en';
+	const locale = routeLocale(params.lang);
 	if (!presentation) {
 		const current = paperRedirects[params.slug];
 		if (current) {

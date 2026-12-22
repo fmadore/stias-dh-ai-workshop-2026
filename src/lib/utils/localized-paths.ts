@@ -1,4 +1,25 @@
+import type { LocalizedString } from '#lib/types/index.ts';
+
 export type SupportedLocale = 'en' | 'fr';
+
+/**
+ * The locale of an optional `[[lang]]` route parameter, which is empty on the
+ * English pass. Server loads use this rather than the Paraglide global: they
+ * run before the layout load that sets it.
+ */
+export function routeLocale(lang: string | undefined): SupportedLocale {
+	return lang === 'fr' ? 'fr' : 'en';
+}
+
+/** One language of a bilingual string. `t()` is this for the page's locale. */
+export function localize(value: LocalizedString, locale: SupportedLocale): string {
+	return value[locale] ?? value.en;
+}
+
+/** The EN/FR mark a paper carries, whatever the page's own language. */
+export function languageCode(language: SupportedLocale): 'EN' | 'FR' {
+	return language === 'fr' ? 'FR' : 'EN';
+}
 
 /** Ensure every internal route is represented by one leading slash. */
 function normalizeRoutePath(path: string): string {

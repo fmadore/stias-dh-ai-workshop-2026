@@ -15,6 +15,12 @@ import { coAuthors } from './co-authors';
 export type { PersonGroup };
 
 /**
+ * Everyone with a profile page, in the directory's order: the convenors, Point
+ * Sud's representatives, then the participants. Source records, bios included.
+ */
+export const attendees = [...organizers, ...pointSud, ...participants];
+
+/**
  * `affiliation` and `country` are optional here and only here: everyone
  * attending declares both, but a co-author is known by name alone, so anything
  * that resolves an author rather than an attendee has to cope without them.

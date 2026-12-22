@@ -42,12 +42,10 @@
 			{/if}
 
 			<div
-				class="text-primary-100/85 mb-9 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:text-base"
+				class="facts text-primary-100/85 mb-9 flex flex-wrap items-center gap-x-8 gap-y-2 text-sm sm:text-base"
 			>
 				<span>{m.hero_dates()}</span>
-				<span class="text-primary-300/40" aria-hidden="true">·</span>
 				<span>{m.hero_location()}</span>
-				<span class="text-primary-300/40" aria-hidden="true">·</span>
 				<span>{m.hero_format()}</span>
 			</div>
 
@@ -75,3 +73,21 @@
 		</div>
 	</div>
 </section>
+
+<style>
+	/* Each dot sits in its item's left gutter, so one that would open a wrapped
+	   line falls outside the row and is clipped — as PageHeader's rules do. */
+	.facts {
+		overflow: hidden;
+	}
+	.facts span {
+		position: relative;
+	}
+	.facts span + span::before {
+		content: '·';
+		position: absolute;
+		left: -1rem;
+		transform: translateX(-50%);
+		color: color-mix(in oklab, var(--color-primary-300) 40%, transparent);
+	}
+</style>

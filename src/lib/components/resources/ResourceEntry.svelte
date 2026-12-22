@@ -141,7 +141,7 @@
 </article>
 
 <style>
-	/* The shared resting underline (.link-underline, app.css), stepped up to
+	/* The shared resting underline (.link-underline, links.css), stepped up to
 	   1.5px at the card-title size as on PaperCard, where 1px reads as a
 	   hairline artefact. The external glyph says where the link goes; it does
 	   not stand in for the underline. */

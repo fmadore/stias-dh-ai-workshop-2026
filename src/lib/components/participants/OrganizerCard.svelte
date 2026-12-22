@@ -1,55 +1,61 @@
 <script lang="ts">
+	import * as m from '#lib/paraglide/messages.js';
 	import type { Organizer } from '#lib/types/index.ts';
 	import { t, localePath } from '#lib/utils/i18n.ts';
 	import Avatar from '#lib/components/shared/Avatar.svelte';
 	import PersonLinks from '#lib/components/shared/PersonLinks.svelte';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { countryName } from '#lib/utils/country.ts';
+	import { ArrowRight } from '@lucide/svelte';
 
 	let { organizer }: { organizer: Organizer } = $props();
+
+	const profile = $derived(localePath(`/participants/${organizer.id}`));
 </script>
 
-<!-- Full height, carried all the way down to the text column, so `mt-auto` on
-     the link row has something to push against. The grid already stretches
-     sibling cards to a common height; every level between the card and the
-     links used to stop at its content, so the links floated wherever the bio
-     happened to end and two cards in the same row sat 195px apart on their
-     footers. `self-start` keeps the avatar its own size once the row stretches. -->
-<article class="card flex h-full flex-col overflow-hidden">
-	<div class="flex flex-1 flex-col p-6 sm:p-7">
-		<div class="flex flex-1 flex-col items-center gap-5 sm:flex-row sm:items-stretch">
-			<div class="flex-shrink-0 self-center sm:self-start">
-				<!-- Organizers render at the top of the page, so load eagerly. -->
-				<Avatar name={organizer.name} image={organizer.image} loading="eager" decorative />
-			</div>
+<!-- One grid for both layouts. On a phone the portrait sits beside the name and
+     the bio takes the full width beneath them; from 640px the bio moves into the
+     text column. The body row is `1fr` and the card full height, so `mt-auto`
+     puts the links of two cards in one row on the same line. -->
+<article
+	class="card grid h-full grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-5 gap-y-4 p-6 sm:gap-y-0 sm:p-7"
+>
+	<div class="sm:row-span-2">
+		<!-- Organizers render at the top of the page, so load eagerly. -->
+		<Avatar name={organizer.name} image={organizer.image} loading="eager" decorative />
+	</div>
 
-			<!-- min-w-0: a flex child defaults to min-width:auto, so without this the
-			     column refuses to shrink below its longest word and widens the card
-			     instead. PointSudCard already carried it; this one did not. -->
-			<div class="flex min-w-0 flex-1 flex-col text-center sm:text-left">
-				<h3 class="text-card-title text-strong">
-					<a href={localePath(`/participants/${organizer.id}`)} class="link-quiet">
-						{organizer.name}
-					</a>
-				</h3>
-				<p class="text-link mt-1 text-sm font-medium">
-					{t(organizer.role)}
-				</p>
-				<p class="text-muted mb-4 text-sm">
-					{t(organizer.affiliation)} · {countryName(organizer.country, getLocale())}
-				</p>
+	<div class="self-center sm:self-start">
+		<h3 class="text-card-title text-strong">
+			<a href={profile} class="link-quiet">{organizer.name}</a>
+		</h3>
+		<p class="text-link mt-1 text-sm font-medium">
+			{t(organizer.role)}
+		</p>
+		<p class="text-muted text-sm">
+			{t(organizer.affiliation)} · {countryName(organizer.country, getLocale())}
+		</p>
+	</div>
 
-				<span class="bg-secondary-500/50 mx-auto mb-4 block h-px w-8 sm:mx-0" aria-hidden="true"
-				></span>
+	<div class="col-span-2 flex flex-col sm:col-span-1 sm:col-start-2">
+		<span class="bg-secondary-500/50 my-4 hidden h-px w-8 sm:block" aria-hidden="true"></span>
 
-				<p class="text-bio mb-4">
-					{t(organizer.bio)}
-				</p>
+		<!-- Clamped on a phone only: four whole bios put the first participant five
+		     screens down. The link that undoes the clamp exists only where it does. -->
+		<p class="text-bio line-clamp-5 sm:mb-4 sm:line-clamp-none print:line-clamp-none">
+			{t(organizer.bio)}
+		</p>
 
-				<div class="mt-auto">
-					<PersonLinks website={organizer.website} orcid={organizer.orcid} />
-				</div>
-			</div>
+		<div class="mt-auto flex flex-wrap items-center gap-x-5">
+			<a
+				href={profile}
+				class="link-arrow text-sm sm:hidden print:hidden"
+				aria-label={m.participant_read_bio_of({ name: organizer.name })}
+			>
+				{m.participant_read_bio()}
+				<ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+			</a>
+			<PersonLinks website={organizer.website} orcid={organizer.orcid} />
 		</div>
 	</div>
 </article>

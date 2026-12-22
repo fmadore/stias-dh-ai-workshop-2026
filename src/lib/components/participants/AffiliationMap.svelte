@@ -207,6 +207,15 @@
 		flex-shrink: 0;
 	}
 
+	/* Without the script the list is still the record of who came from where,
+	   so it stays as text; only its behaviour as a map control goes. */
+	:global(.no-js) .affiliation-panel-header .btn {
+		display: none;
+	}
+	:global(.no-js) .affiliation-list button {
+		pointer-events: none;
+	}
+
 	.affiliation-list {
 		max-height: 22rem;
 		overflow-y: auto;

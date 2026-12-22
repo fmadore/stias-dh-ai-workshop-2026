@@ -13,7 +13,7 @@
 	import AffiliationMap from '#lib/components/participants/AffiliationMap.svelte';
 	import { filterPeople, uniquePersonCountries } from '#lib/utils/filter.ts';
 	import { createUrlFilters } from '#lib/utils/url-filters.svelte.ts';
-	import { fullText, loadFullText, retryFullText } from '#lib/utils/search-text.svelte.ts';
+	import { fullText, peopleSearch } from '#lib/utils/full-text-search.svelte.ts';
 	import type { DirectoryGrouping } from '#lib/utils/filter-params.ts';
 
 	const groupingOptions: Array<{ value: DirectoryGrouping; label: string }> = [
@@ -36,7 +36,7 @@
 	const everyone = $derived([...organizers, ...pointSud, ...participants]);
 	const countries = $derived(uniquePersonCountries(everyone));
 	const filters = createUrlFilters(() => countries);
-	const partialSearch = $derived(filters.query.trim() !== '' && fullText.status !== 'ready');
+	const partialSearch = $derived(filters.query.trim() !== '' && peopleSearch.status !== 'ready');
 
 	const papersOf = (personId: string) => data.papersByPerson[personId] ?? [];
 	const options = $derived({
@@ -44,22 +44,17 @@
 		country: filters.country,
 		language: filters.language
 	});
-	const bios = $derived(fullText.current?.people);
-	const shownOrganizers = $derived(filterPeople(organizers, options, papersOf, bios));
-	const shownPointSud = $derived(filterPeople(pointSud, options, papersOf, bios));
-	const shownParticipants = $derived(filterPeople(participants, options, papersOf, bios));
+	const shownOrganizers = $derived(filterPeople(organizers, options, papersOf, fullText));
+	const shownPointSud = $derived(filterPeople(pointSud, options, papersOf, fullText));
+	const shownParticipants = $derived(filterPeople(participants, options, papersOf, fullText));
 
 	// A query restored from the URL needs the bios as much as a typed one.
 	$effect(() => {
-		if (filters.query) loadFullText();
+		if (filters.query) peopleSearch.load();
 	});
 	const shownCount = $derived(
 		shownOrganizers.length + shownPointSud.length + shownParticipants.length
 	);
-
-	function clearFilters() {
-		filters.reset();
-	}
 </script>
 
 <SEO title={m.nav_participants()} description={m.seo_participants_description()} />
@@ -92,9 +87,9 @@
 				bind:query={filters.query}
 				bind:country={filters.country}
 				bind:language={filters.language}
-				onsearchfocus={loadFullText}
-				searchStatus={fullText.status}
-				onsearchretry={retryFullText}
+				onsearchfocus={peopleSearch.load}
+				searchStatus={peopleSearch.status}
+				onsearchretry={peopleSearch.retry}
 			>
 				{#snippet trailing()}
 					<SegmentedControl
@@ -108,7 +103,7 @@
 
 		<div class="block-flow">
 			{#if shownCount === 0 && !partialSearch}
-				<NoResults message={m.participants_filter_no_results()} onclear={clearFilters} />
+				<NoResults message={m.participants_filter_no_results()} onclear={filters.reset} />
 			{:else}
 				<!-- The convenors keep the editorial two-column card: four people whose
 			     only distinction used to be one teal role line on an identical card. -->

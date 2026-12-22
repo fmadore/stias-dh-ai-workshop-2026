@@ -156,6 +156,12 @@
 		box-shadow: var(--shadow-sm);
 	}
 
+	/* Without the script there is no map to steer: the frame above says so, and
+	   the page gives every address as text. */
+	:global(.no-js) .venue-map-legend {
+		display: none;
+	}
+
 	.venue-map-legend {
 		display: flex;
 		align-items: center;

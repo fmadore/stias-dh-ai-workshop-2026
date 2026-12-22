@@ -1,0 +1,134 @@
+/* The call for papers and the programme are printed and circulated, so paper is
+   a real output target. */
+@media print {
+	@page {
+		margin: 12mm;
+	}
+	/* Flex stacks and whole-day cards must fragment; keep individual sessions together. */
+	.programme-body,
+	.programme-body .block-flow {
+		display: block;
+	}
+	.programme-body .block-flow > section {
+		margin-top: 1.5rem;
+	}
+	.programme-body .card {
+		break-inside: auto !important;
+	}
+	.programme-body .card > div {
+		break-inside: avoid;
+	}
+	/* Without this, anything the reader has not scrolled past prints blank:
+	   the hidden state is only ever cleared by the IntersectionObserver. */
+	.scroll-reveal.reveal-pending {
+		opacity: 1 !important;
+		transform: none !important;
+	}
+
+	/* Print on white regardless of the theme the reader is browsing in. */
+	:root,
+	.dark {
+		color-scheme: light;
+		--color-cream: #fff;
+		--color-cream-dark: #fff;
+		--color-paper: #fff;
+		--color-paper-dark: #fff;
+		--color-deep: #fff;
+	}
+	:root,
+	.dark,
+	.on-inverse {
+		--surface-page: #fff;
+		--surface-raised: #fff;
+		--surface-sunken: #fff;
+		--ink-strong: #1d1a16;
+		--ink-body: #3a3630;
+		--ink-subtle: #56514a;
+		--border-subtle: #d8d2c6;
+		--border-strong: #56514a;
+		--border-accent: #7a5c15;
+		--accent-ink: #7a5c15;
+		--eyebrow-ink: #7a5c15;
+		--link: #0b6163;
+		--link-hover: #094e50;
+	}
+	/* Print must also override explicit inverse/dark utilities, independent
+	   of the browser's "background graphics" setting. Images keep their ink. */
+	body,
+	body * {
+		color: #1d1a16 !important;
+		background-color: transparent !important;
+		background-image: none !important;
+		text-shadow: none !important;
+		box-shadow: none !important;
+	}
+	body {
+		background: white !important;
+	}
+	body a {
+		color: #0b6163 !important;
+	}
+	.programme-day-nav,
+	.page-exits,
+	footer nav,
+	.filter-bar,
+	.venue-map-shell,
+	.affiliation-shell .map-frame,
+	.affiliation-panel-header .btn {
+		display: none !important;
+	}
+
+	/* Every affiliation must print, including those outside the screen's list viewport. */
+	.affiliation-shell,
+	.affiliation-shell .affiliation-list {
+		max-height: none !important;
+		overflow: visible !important;
+	}
+	.affiliation-shell {
+		display: block;
+	}
+
+	/* Screen-only chrome. */
+
+	header[class*='fixed'],
+	.skip-link,
+	.back-to-top {
+		display: none !important;
+	}
+
+	main {
+		padding-top: 0 !important;
+	}
+	.grain::before {
+		display: none !important;
+	}
+
+	.card,
+	.card-hover {
+		box-shadow: none !important;
+		border: 1px solid #d8d2c6 !important;
+	}
+	.card,
+	.card-hover,
+	li,
+	.session-paper,
+	figure {
+		break-inside: avoid;
+	}
+	/* .prose-subhead is a heading in everything but tag name — it would
+	   otherwise be the one that prints orphaned at a page foot. */
+	h1,
+	h2,
+	h3,
+	.prose-subhead {
+		break-after: avoid;
+	}
+
+	/* Abstracts and the CFP are read on paper — surface the URLs. */
+	.text-prose a[href^='http']::after,
+	.prose a[href^='http']::after {
+		content: ' (' attr(href) ')';
+		font-size: 0.75em;
+		word-break: break-all;
+	}
+}

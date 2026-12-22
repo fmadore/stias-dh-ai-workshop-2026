@@ -19,17 +19,10 @@ export interface OnlineAccess {
 	platform: string;
 	/** The public join link. Empty before it is published and after the workshop. */
 	joinUrl: string;
-	/** Optional dial-in details, rendered under the button when present. */
-	meetingId?: string;
-	passcode?: string;
 }
 
 export const onlineAccess: OnlineAccess = {
 	platform: 'Microsoft Teams',
-	// When set, the link carried its own passcode in `?p=`, so it was the whole
-	// of what a reader needed. `meetingId` / `passcode` stay available for a
-	// room system that can only join by ID, but publishing them beside a
-	// one-click link was two lines of credentials nobody was going to type.
 	joinUrl: ''
 };
 

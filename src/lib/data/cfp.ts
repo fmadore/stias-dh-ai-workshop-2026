@@ -1,6 +1,12 @@
 import type { CFPInfo } from '#lib/types/index.ts';
 import { cfpDates } from './cfp-dates.ts';
 
+/** The journal `publication` names in both languages; the page links it there. */
+export const cfpJournal = {
+	name: 'Journal of the Digital Humanities Association of Southern Africa (JDHASA)',
+	url: 'https://upjournals.up.ac.za/index.php/dhasa'
+};
+
 export const cfpInfo: CFPInfo = {
 	// Kept in their own module so the sitewide milestones need not carry the text below.
 	...cfpDates,

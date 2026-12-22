@@ -1,10 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Exercise navigation, no-JS fallback, storage and filtering in other engines
-// without repeating the full accessibility/map suite or Chromium-only PDFs.
-const smokeTests =
-	/locale switching uses the canonical French homepage|mobile navigation, theme and participant filtering remain functional|language switching survives without JavaScript|a bad French URL is answered in French|the wordmark says the whole thing on a phone, at the header height|theme and navigation survive unavailable storage|paper filters survive reload, locale switching and clearing/;
-
 export default defineConfig({
 	testDir: './tests/e2e',
 	fullyParallel: true,
@@ -19,6 +14,8 @@ export default defineConfig({
 		trace: 'on-first-retry',
 		screenshot: 'only-on-failure'
 	},
+	// Firefox and WebKit run the tests tagged `@smoke`: navigation, no-JS
+	// fallback, storage and filtering, without repeating the full suite.
 	projects: [
 		{
 			name: 'chromium',
@@ -27,14 +24,12 @@ export default defineConfig({
 		},
 		{
 			name: 'firefox-smoke',
-			testMatch: ['**/navigation.spec.ts', '**/resilience.spec.ts'],
-			grep: smokeTests,
+			grep: /@smoke/,
 			use: { ...devices['Desktop Firefox'] }
 		},
 		{
 			name: 'webkit-smoke',
-			testMatch: ['**/navigation.spec.ts', '**/resilience.spec.ts'],
-			grep: smokeTests,
+			grep: /@smoke/,
 			use: { ...devices['Desktop Safari'] }
 		},
 		{

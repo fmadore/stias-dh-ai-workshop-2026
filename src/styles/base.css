@@ -1,0 +1,132 @@
+/* Element defaults sit in @layer base so role classes and utilities outrank
+   them; unlayered, a bare `h2` rule once beat `.text-section`. */
+html {
+	-webkit-text-size-adjust: 100%;
+	text-rendering: optimizeLegibility;
+	/* Anchors (a programme session, a participant) must land below the
+	   fixed header rather than underneath it. */
+	scroll-padding-top: calc(var(--nav-height) + 1rem);
+}
+
+@layer base {
+	body {
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		background-color: var(--surface-page);
+		color: var(--ink-strong);
+		font-feature-settings: 'ss01', 'cv11';
+		/* A safety net, not a style: this only engages for a word that would
+		   otherwise overflow its box. Institution names, compound surnames and
+		   bare URLs are all content the site does not control, and a single
+		   unbreakable token was enough to push the page to 518px inside a 320px
+		   viewport. Normal prose is unaffected, so the measured line lengths from
+		   the typographic pass still hold. */
+		overflow-wrap: break-word;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6,
+	.font-display {
+		font-family: var(--font-display);
+		font-weight: 400;
+	}
+
+	/* The fallback shape for an unclassed heading. A heading that carries a
+	   role class (.text-page-title, .text-section, .text-card-title) takes the
+	   role's leading and tracking instead — that is the point of the layer. */
+	h1 {
+		letter-spacing: -0.025em;
+		line-height: 1.04;
+	}
+	h2 {
+		letter-spacing: -0.018em;
+		line-height: 1.12;
+	}
+	h3 {
+		letter-spacing: -0.012em;
+		line-height: 1.2;
+	}
+}
+
+/* Tailwind's preflight sets `cursor: default` on buttons. */
+button:not(:disabled),
+[role='button']:not(:disabled) {
+	cursor: pointer;
+}
+
+::selection {
+	background-color: color-mix(in oklab, var(--color-secondary-400) 40%, transparent);
+	color: var(--color-ink);
+}
+.dark ::selection {
+	background-color: color-mix(in oklab, var(--color-secondary-500) 60%, transparent);
+	color: var(--color-cream);
+}
+
+:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 3px;
+	border-radius: var(--radius-xs);
+}
+/* <main> takes focus only as a landing point (the skip link, back to top).
+   A ring around the whole page body would say nothing the next Tab does not. */
+#main:focus {
+	outline: none;
+}
+
+/* The hero and the footer are dark in both themes, so the roles that flip with
+   the theme are set once on the container and inherited from there. */
+.on-inverse {
+	--focus-ring: var(--color-primary-100);
+	--eyebrow-ink: var(--color-primary-200);
+}
+
+/* First focusable element of the layout. Moved by a transform, not `top`, so
+   it costs no layout and the reduced-motion block can neutralise it. */
+.skip-link {
+	position: fixed;
+	inset-inline-start: 1rem;
+	z-index: 100;
+	padding: 0.7rem 1.1rem;
+	background-color: var(--color-primary-700);
+	color: #fff;
+	border-radius: var(--radius-md);
+	font-family: var(--font-sans);
+	font-size: var(--text-ui-sm);
+	font-weight: 500;
+	top: 1rem;
+	transform: translateY(-5rem);
+	transition: transform var(--duration-fast) var(--ease-standard);
+}
+.skip-link:focus-visible {
+	transform: translateY(0);
+}
+
+/* Fine pointers only: styling the scrollbar makes touch Chromium swap its
+   overlay bar for a permanent 10px one, a cream stripe beside the dark hero. */
+@media (hover: hover) and (pointer: fine) {
+	::-webkit-scrollbar {
+		width: 10px;
+		height: 10px;
+	}
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+	::-webkit-scrollbar-thumb {
+		background-color: color-mix(in oklab, var(--color-primary-500) 25%, transparent);
+		border-radius: var(--radius-full);
+		border: 2px solid transparent;
+		background-clip: padding-box;
+	}
+	::-webkit-scrollbar-thumb:hover {
+		background-color: color-mix(in oklab, var(--color-primary-500) 45%, transparent);
+	}
+	html {
+		scrollbar-color: color-mix(in oklab, var(--color-primary-500) 30%, transparent) transparent;
+	}
+}

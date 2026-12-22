@@ -3,20 +3,13 @@
 	import { page } from '$app/state';
 	import * as m from '#lib/paraglide/messages.js';
 	import '../app.css';
-	// Preloaded, not merely imported. Instrument Serif has no metric-compatible
-	// fallback: its mean advance is 0.3366em against Georgia's 0.4384em, so with
-	// font-display: swap every heading on the site lays out ~30% wide on first
-	// paint and then reflows — the hero headline goes 3 lines to 4 and back. A
-	// size-adjust fallback would trade that width jump for an x-height jump
-	// (0.481 to 0.37), so the fix is to stop the round trip instead. Imported
-	// through Vite so the hashed, fingerprinted URLs stay correct.
-	//
-	// Latin only. The latin-ext subset is another 11.6 KB and just 18 of the 143
-	// built pages contain a character that needs it — mostly Yoruba diacritics in
-	// paper titles. Preloading it everywhere would push an unused font at 87% of
-	// page loads on a site whose brief puts low bandwidth first, and earn a
-	// "preloaded but not used" warning on each. It still loads on demand.
+	// Both faces are on every page, so preloading them costs no bytes, only
+	// order. Instrument Serif has to arrive early: it is so narrow that no
+	// fallback matches it, and a late swap reflows every heading. Outfit has a
+	// metric-adjusted fallback (tokens.css) for when it still arrives late.
+	// Latin only: few pages use the latin-ext subsets, which load on demand.
 	import instrumentSerifLatin from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
+	import outfitLatin from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
 	import Navbar from '#lib/components/layout/Navbar.svelte';
 	import Footer from '#lib/components/layout/Footer.svelte';
 	import WhatNext from '#lib/components/layout/WhatNext.svelte';
@@ -35,13 +28,9 @@
 </script>
 
 <svelte:head>
-	<link
-		rel="preload"
-		href={instrumentSerifLatin}
-		as="font"
-		type="font/woff2"
-		crossorigin="anonymous"
-	/>
+	{#each [instrumentSerifLatin, outfitLatin] as href (href)}
+		<link rel="preload" {href} as="font" type="font/woff2" crossorigin="anonymous" />
+	{/each}
 </svelte:head>
 
 <!-- A URL is an explicit language choice, including when browser storage is

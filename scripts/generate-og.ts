@@ -41,7 +41,7 @@ const FONT_FILES = {
 	sans: '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2'
 } as const;
 
-/* Brand tokens, mirrored from the @theme block in src/app.css. */
+/* Brand tokens, mirrored from the @theme block in src/styles/tokens.css. */
 const PRIMARY_900 = '#042828';
 const PRIMARY_800 = '#063b3c';
 const PRIMARY_950 = '#021616';
@@ -50,7 +50,7 @@ const PRIMARY_100 = '#b3e0e1';
 const SECONDARY_300 = '#dcbe5c';
 const SECONDARY_500 = '#c49528';
 
-/** The grain texture from the .grain utility in src/app.css. */
+/** The grain texture from the .grain utility in src/styles/components.css. */
 const GRAIN =
 	"url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E\")";
 

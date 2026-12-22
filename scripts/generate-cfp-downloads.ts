@@ -11,11 +11,10 @@ import { sponsors } from '../src/lib/data/sponsors.ts';
 import { thematicAxes } from '../src/lib/data/thematic-axes.ts';
 import { venueInfo } from '../src/lib/data/venue.ts';
 import { joinLogisticsList } from '../src/lib/utils/logistics.ts';
-import { formatDate, formatDateRange } from '../src/lib/utils/date-format.ts';
+import { localize, type SupportedLocale as Locale } from '../src/lib/utils/localized-paths.ts';
+import { milestoneDates, type MilestoneId } from '../src/lib/utils/milestone-dates.ts';
 import { wrapPlainText } from './lib/plain-text.ts';
-import type { LocalizedString } from '../src/lib/types/index.ts';
 
-type Locale = 'en' | 'fr';
 type Messages = Record<string, string>;
 
 interface Labels {
@@ -72,9 +71,13 @@ const MUTED = rgb(112 / 255, 112 / 255, 112 / 255);
  */
 const DOCUMENT_DATE = new Date(`${cfpInfo.deadline}T00:00:00Z`);
 
-function localize(value: LocalizedString, locale: Locale): string {
-	return value[locale] ?? value.en;
-}
+/** The message key each key date is labelled with, as on the call's own page. */
+const MILESTONE_LABELS: Record<MilestoneId, string> = {
+	proposals: 'submission_deadline',
+	notification: 'notification_date',
+	'full-papers': 'full_papers_deadline',
+	workshop: 'workshop_dates'
+};
 
 async function loadLabels(locale: Locale): Promise<Labels> {
 	const messages = JSON.parse(
@@ -132,18 +135,10 @@ async function loadLabels(locale: Locale): Promise<Labels> {
 			)
 		].join(' '),
 		keyDatesLabel: message('key_dates'),
-		keyDates: [
-			{ label: message('submission_deadline'), value: formatDate(cfpInfo.deadline, locale) },
-			{ label: message('notification_date'), value: formatDate(cfpInfo.notificationDate, locale) },
-			{
-				label: message('full_papers_deadline'),
-				value: formatDate(cfpInfo.fullPapersDeadline, locale)
-			},
-			{
-				label: message('workshop_dates'),
-				value: formatDateRange(siteConfig.dates.start, siteConfig.dates.end, locale)
-			}
-		],
+		keyDates: milestoneDates(locale).map(({ id, value }) => ({
+			label: message(MILESTONE_LABELS[id]),
+			value
+		})),
 		supportedByLabel: message('footer_supported_by'),
 		siteUrl: siteConfig.url
 	};

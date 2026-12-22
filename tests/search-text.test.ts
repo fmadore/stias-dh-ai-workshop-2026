@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
 	abstractSearchText,
+	bilingualSearchText,
 	filterPeople,
 	filterPresentations,
 	normalize
@@ -10,23 +11,16 @@ import type { PaperListing, Participant } from '../src/lib/types/index';
 import masakhane from '../src/lib/data/presentations/masakhane-4d-framework';
 import { parseSearchIndex } from '../src/lib/utils/search-index';
 
-test('the downloaded index must contain string maps for both directories', () => {
-	const index = parseSearchIndex({
-		people: { person: 'a biography' },
-		papers: { paper: 'an abstract' }
-	});
-	assert.equal(index.people.get('person'), 'a biography');
-	assert.equal(index.papers.get('paper'), 'an abstract');
-	for (const invalid of [
-		null,
-		'<html>Not found</html>',
-		{},
-		{ people: [] as string[], papers: {} },
-		{ people: {}, papers: null },
-		{ people: { person: 123 }, papers: {} }
-	]) {
+test('a downloaded index must be a map of strings', () => {
+	assert.equal(parseSearchIndex({ paper: 'an abstract' }).get('paper'), 'an abstract');
+	for (const invalid of [null, '<html>Not found</html>', {}, ['text'], { paper: 123 }]) {
 		assert.throws(() => parseSearchIndex(invalid), /Invalid search index/);
 	}
+});
+
+test('a bio supplied once in both fields is indexed once', () => {
+	assert.equal(bilingualSearchText({ en: 'Une  Étude', fr: 'Une  Étude' }), 'une etude');
+	assert.equal(bilingualSearchText({ en: 'A study', fr: 'Une étude' }), 'a study une etude');
 });
 
 test('search finds visible phrases across Markdown formatting in an actual abstract', () => {
@@ -61,11 +55,14 @@ test('full-text matches respect combined paper and participant filters', () => {
 		country: 'ZA',
 		affiliation: { en: 'University', fr: 'Université' }
 	};
-	const paperText = new Map([[paper.id, abstractSearchText(masakhane.abstract)]]);
-	const peopleText = new Map([[person.id, paperText.get(paper.id)!]]);
+	const abstracts = new Map([[paper.id, abstractSearchText(masakhane.abstract)]]);
 	const filters = { query: 'ECHO focuses', country: 'ZA', language: 'en' } as const;
-	assert.equal(filterPresentations([paper], filters, paperText).length, 1);
-	assert.equal(filterPresentations([paper], { ...filters, country: 'DE' }, paperText).length, 0);
-	assert.equal(filterPeople([person], filters, () => [paper], peopleText).length, 1);
-	assert.equal(filterPeople([person], filters, () => [], peopleText).length, 0);
+	assert.equal(filterPresentations([paper], filters, abstracts).length, 1);
+	assert.equal(filterPresentations([paper], { ...filters, country: 'DE' }, abstracts).length, 0);
+	assert.equal(filterPeople([person], filters, () => [paper], { abstracts }).length, 1);
+	assert.equal(filterPeople([person], filters, () => [], { abstracts }).length, 0);
+	const bios = new Map([[person.id, 'works on oral history']]);
+	const byBio = { query: 'Oral History', country: null, language: null };
+	assert.equal(filterPeople([person], byBio, () => [], { bios }).length, 1);
+	assert.equal(filterPeople([person], byBio, () => []).length, 0);
 });

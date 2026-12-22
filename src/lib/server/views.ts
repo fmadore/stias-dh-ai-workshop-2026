@@ -13,10 +13,8 @@ import type {
 import { affiliationLocations } from '#lib/data/affiliations.ts';
 import { programme } from '#lib/data/programme.ts';
 import { resourceSections } from '#lib/data/resources.ts';
-import { organizers } from '#lib/data/organizers.ts';
-import { pointSud } from '#lib/data/point-sud.ts';
 import { participants } from '#lib/data/participants/index.ts';
-import { getPeople, getPerson, personRef } from '#lib/data/people.ts';
+import { attendees, getPeople, getPerson, personRef } from '#lib/data/people.ts';
 import {
 	presentations,
 	getParticipantPresentations,
@@ -52,7 +50,7 @@ export function glanceStats() {
 		// different set: Mali is here only because Point Sud's representative
 		// is, and he presents nothing. Counting papers made this read 16 while
 		// the page it points at said 17.
-		countries: uniquePersonCountries([...organizers, ...pointSud, ...participants]).length
+		countries: uniquePersonCountries(attendees).length
 	};
 }
 
@@ -151,7 +149,7 @@ export function directoryListings(locale: Locale): {
 		})
 	);
 	const papersByPerson: Record<string, PlacedPaperSummary[]> = {};
-	for (const person of [...organizers, ...pointSud, ...participants]) {
+	for (const person of attendees) {
 		const papers = getParticipantPresentations(person);
 		if (papers.length > 0)
 			papersByPerson[person.id] = papers.map((paper) => summaries.get(paper.id)!);

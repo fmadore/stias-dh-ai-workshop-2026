@@ -6,7 +6,11 @@ import { coAuthors } from '../../src/lib/data/co-authors.ts';
 import { onlineAccess, onlineAccessPublished } from '../../src/lib/data/online-access.ts';
 import { siteConfig } from '../../src/lib/data/site-config.ts';
 import { venueInfo, venueStreet } from '../../src/lib/data/venue.ts';
-import { localizedAbsoluteUrl } from '../../src/lib/utils/localized-paths.ts';
+import {
+	localize,
+	localizedAbsoluteUrl,
+	type SupportedLocale as Locale
+} from '../../src/lib/utils/localized-paths.ts';
 import { panelNumbers, sessionAnchor } from '../../src/lib/utils/schedule.ts';
 import {
 	isCalendarDate,
@@ -21,7 +25,6 @@ import type {
 	Session
 } from '../../src/lib/types/index.ts';
 
-type Locale = 'en' | 'fr';
 type Messages = Record<string, string>;
 
 const participants = (await loadDefaultModules<Participant>('src/lib/data/participants')).map(
@@ -39,7 +42,7 @@ const namesById = new Map(
 );
 
 function pick(value: LocalizedString | undefined, locale: Locale): string {
-	return value ? (value[locale] ?? value.en) : '';
+	return value ? localize(value, locale) : '';
 }
 
 /** RFC 5545 §3.3.11: the four characters that cannot travel raw in a value. */
@@ -125,12 +128,6 @@ function descriptionOf(session: Session, locale: Locale, messages: Messages): st
 	if (onlineAccessPublished) {
 		const label = messages.online_join.replace('{platform}', onlineAccess.platform);
 		lines.push(`${label}${locale === 'fr' ? ' : ' : ': '}${onlineAccess.joinUrl}`);
-		// Room systems and the "join with an ID" path cannot follow a link.
-		const byId = [
-			onlineAccess.meetingId && messages.online_meeting_id.replace('{id}', onlineAccess.meetingId),
-			onlineAccess.passcode && messages.online_passcode.replace('{code}', onlineAccess.passcode)
-		].filter(Boolean);
-		if (byId.length > 0) lines.push(byId.join(' · '));
 	}
 
 	const description = pick(session.description, locale);

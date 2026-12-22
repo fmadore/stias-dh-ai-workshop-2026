@@ -7,7 +7,7 @@
 	import NoResults from '#lib/components/shared/NoResults.svelte';
 	import { filterPresentations, uniquePaperCountries } from '#lib/utils/filter.ts';
 	import { createUrlFilters } from '#lib/utils/url-filters.svelte.ts';
-	import { fullText, loadFullText, retryFullText } from '#lib/utils/search-text.svelte.ts';
+	import { fullText, paperSearch } from '#lib/utils/full-text-search.svelte.ts';
 
 	let { data } = $props();
 
@@ -16,7 +16,7 @@
 
 	const countries = $derived(uniquePaperCountries(sorted));
 	const filters = createUrlFilters(() => countries);
-	const partialSearch = $derived(filters.query.trim() !== '' && fullText.status !== 'ready');
+	const partialSearch = $derived(filters.query.trim() !== '' && paperSearch.status !== 'ready');
 	const filtered = $derived(
 		filterPresentations(
 			sorted,
@@ -25,18 +25,14 @@
 				country: filters.country,
 				language: filters.language
 			},
-			fullText.current?.papers
+			fullText.abstracts
 		)
 	);
 
 	// A query restored from the URL needs the abstracts as much as a typed one.
 	$effect(() => {
-		if (filters.query) loadFullText();
+		if (filters.query) paperSearch.load();
 	});
-
-	function clearFilters() {
-		filters.reset();
-	}
 </script>
 
 <SEO title={m.nav_papers()} description={m.seo_papers_description()} />
@@ -66,15 +62,15 @@
 					bind:query={filters.query}
 					bind:country={filters.country}
 					bind:language={filters.language}
-					onsearchfocus={loadFullText}
-					searchStatus={fullText.status}
-					onsearchretry={retryFullText}
+					onsearchfocus={paperSearch.load}
+					searchStatus={paperSearch.status}
+					onsearchretry={paperSearch.retry}
 				/>
 			</div>
 			{#if filtered.length > 0}
 				<PaperGrid presentations={filtered} />
 			{:else if !partialSearch}
-				<NoResults message={m.papers_filter_no_results()} onclear={clearFilters} />
+				<NoResults message={m.papers_filter_no_results()} onclear={filters.reset} />
 			{/if}
 		{/if}
 	</div>

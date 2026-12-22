@@ -7,18 +7,27 @@
  *  - Message compilation produced real strings (a failed inlang plugin load
  *    once compiled every message away silently).
  *  - The sitemap covers every paper.
+ *  - Descriptions and JSON-LD say what the page says.
  *  - The web manifest icons and the robots.txt sitemap resolve to files.
  * Runs automatically after `npm run build` (postbuild).
  */
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { DEPLOY_BASE, SITE_ORIGIN } from './lib/site.mjs';
+import { walk } from './lib/walk.mjs';
 
 let failures = 0;
+let sectionFailures = 0;
 const fail = (msg) => {
 	failures++;
+	sectionFailures++;
 	console.error(`✗ ${msg}`);
 };
-const ok = (msg) => console.log(`✓ ${msg}`);
+/** Closes a section: its ✓ prints only if nothing failed since the last one. */
+const ok = (msg) => {
+	if (sectionFailures === 0) console.log(`✓ ${msg}`);
+	sectionFailures = 0;
+};
 
 async function read(file) {
 	try {
@@ -35,7 +44,7 @@ if (en) {
 	if (!en.includes('lang="en"')) fail('index.html: <html lang="en"> missing');
 	if (!en.includes('Digital Humanities and Artificial Intelligence'))
 		fail('index.html: expected English title text missing');
-	else ok('English home page contains English content');
+	ok('English home page contains English content');
 }
 
 // 2. French home page — prerendered, French, lang="fr"
@@ -43,7 +52,7 @@ const fr = await read('build/fr.html');
 if (fr) {
 	if (!fr.includes('lang="fr"')) fail('fr.html: <html lang="fr"> missing');
 	if (!fr.includes('Humanités numériques')) fail('fr.html: expected French title text missing');
-	else ok('French home page contains French content');
+	ok('French home page contains French content');
 }
 
 // 3. Key pages exist in both languages
@@ -78,12 +87,11 @@ if (sitemap) {
 // 5. Navigation labels were compiled (guards against silent message loss)
 if (en && !en.includes('Call for Papers')) fail('index.html: nav label missing — i18n compile?');
 if (fr && !fr.includes('Appel à contributions')) fail('fr.html: nav label missing — i18n compile?');
+ok('navigation labels compiled');
 
 // 6. The manifest icons and the robots.txt sitemap point at files that exist.
 // check-links only reads HTML and XML, so a stale path in either of these
 // would ship unnoticed — and both are read by machines, never by a reviewer.
-const SITE_ORIGIN = 'https://fmadore.github.io';
-const DEPLOY_BASE = '/stias-dh-ai-workshop-2026';
 async function deployedFileExists(reference, sourceFile) {
 	let url;
 	try {
@@ -124,7 +132,6 @@ if (robots) {
 //    hydration. A client clock once decided every lifecycle state, so the
 //    files crawlers and no-JS readers get showed the workshop before it began
 //    — an open call, a countdown — with a green build.
-const failuresBeforeArchive = failures;
 const archiveClaims = [
 	['index.html', en, 'The workshop has concluded.'],
 	['fr.html', fr, "L'atelier est terminé."],
@@ -147,11 +154,12 @@ for (const [file, html, claim] of archiveClaims) {
 // the meeting series ended, so the JSON-LD must not advertise one.
 if (en && en.includes('VirtualLocation'))
 	fail('index.html: Event JSON-LD names a VirtualLocation, but no join link is published');
-// The Event's status said "scheduled" long after the workshop ended: the
-// crawlers must read the same archive state as the page copy.
-if (en && !en.includes('https://schema.org/EventCompleted'))
-	fail('index.html: Event JSON-LD does not mark the workshop EventCompleted');
-if (failures === failuresBeforeArchive) ok('archive state is prerendered');
+// Only schema.org's own EventStatusType values mean anything to a crawler, and
+// "completed" is not one of them: an event that went ahead stays "scheduled".
+const eventStatus = en.match(/"eventStatus":"([^"]*)"/)?.[1];
+if (en && eventStatus !== 'https://schema.org/EventScheduled')
+	fail(`index.html: Event JSON-LD has eventStatus ${eventStatus}`);
+ok('archive state is prerendered');
 
 // 8. Search metadata. Each of these failed silently once or could: an English
 //    site name in every French <title>, scholarly tags that Scholar and Zotero
@@ -215,37 +223,27 @@ ok('paper pages carry scholarly meta tags');
 const profile = sample[`participants/${orcidPerson}.html`];
 if (profile && !/"sameAs":\[[^\]]*"https:\/\/orcid\.org\/\d{4}-/.test(profile))
 	fail(`participants/${orcidPerson}.html: no orcid.org sameAs in the Person JSON-LD`);
-else ok('profile pages link ORCID through sameAs');
+ok('profile pages link ORCID through sameAs');
 
-// 7. Meta description lengths. Search results show about 160 characters; much
-//    under 70 wastes the snippet. Paper and participant descriptions are cut
-//    to fit (META_DESCRIPTION_LENGTH), so only the ceiling applies to them.
-async function htmlFiles(dir) {
-	const entries = await readdir(dir, { withFileTypes: true });
-	const nested = await Promise.all(
-		entries.map((entry) =>
-			entry.isDirectory()
-				? htmlFiles(`${dir}/${entry.name}`)
-				: entry.name.endsWith('.html')
-					? [`${dir}/${entry.name}`]
-					: []
-		)
-	);
-	return nested.flat();
-}
+// 9. Meta descriptions. Search results show about 160 characters; much under 70
+//    wastes the snippet. Paper and participant descriptions are cut to fit
+//    (META_DESCRIPTION_LENGTH), so only the ceiling applies to them. None may
+//    carry Markdown: an abstract's `_Ajami_` once reached Google as written.
 let described = 0;
-for (const file of await htmlFiles('build')) {
+for (const file of (await walk('build')).filter((name) => name.endsWith('.html'))) {
 	const html = await readFile(file, 'utf8');
 	// Redirect stubs and the client-rendered 404 carry no description.
 	const description = descriptionOf(html);
 	if (!description) continue;
 	described++;
-	const detail = /\/(papers|participants)\/[^/]+\.html$/.test(file);
+	const detail = /[\\/](papers|participants)[\\/][^\\/]+\.html$/.test(file);
+	if (/(?:^|[\s(])[_*]{1,2}\p{L}/u.test(description))
+		fail(`${file}: description contains Markdown (“${description}”)`);
 	if (description.length > 160) fail(`${file}: description is ${description.length} characters`);
 	else if (!detail && description.length < 70)
 		fail(`${file}: description is only ${description.length} characters`);
 }
-ok(`${described} meta descriptions within length`);
+ok(`${described} meta descriptions within length, free of Markdown`);
 
 if (failures > 0) {
 	console.error(`\nsmoke-test: ${failures} problem(s) found`);

@@ -4,17 +4,8 @@
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { FileText } from '@lucide/svelte';
 
-	interface Props {
-		variant?: 'primary' | 'secondary';
-	}
-
-	let { variant = 'primary' }: Props = $props();
-
 	const stem = $derived(
 		getLocale() === 'fr' ? 'Appel-a-contributions-STIAS-2026' : 'Call-for-Papers-STIAS-2026'
-	);
-	const buttonClass = $derived(
-		variant === 'primary' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'
 	);
 </script>
 
@@ -29,11 +20,11 @@
 		{m.download_cfp()}
 	</span>
 	<div class="flex flex-wrap items-center gap-2">
-		<a href={staticAsset(`downloads/${stem}.pdf`)} download class={buttonClass}>
+		<a href={staticAsset(`downloads/${stem}.pdf`)} download class="btn btn-primary btn-sm">
 			<FileText size={15} strokeWidth={1.75} aria-hidden="true" />
 			{m.download_cfp_pdf()}
 		</a>
-		<a href={staticAsset(`downloads/${stem}.txt`)} download class={buttonClass}>
+		<a href={staticAsset(`downloads/${stem}.txt`)} download class="btn btn-primary btn-sm">
 			<FileText size={15} strokeWidth={1.75} aria-hidden="true" />
 			{m.download_cfp_text()}
 		</a>

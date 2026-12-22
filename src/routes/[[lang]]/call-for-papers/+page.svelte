@@ -29,7 +29,7 @@
 	meta={[m.hero_dates(), m.hero_location(), m.hero_format()]}
 >
 	{#snippet actions()}
-		<DownloadCFPButton variant="primary" />
+		<DownloadCFPButton />
 	{/snippet}
 </PageHeader>
 

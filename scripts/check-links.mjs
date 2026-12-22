@@ -1,11 +1,10 @@
 /** Validate every generated internal link against GitHub Pages' static-file routing model. */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { DEPLOY_BASE, SITE_ORIGIN } from './lib/site.mjs';
 import { walk } from './lib/walk.mjs';
 
 const BUILD_DIR = path.resolve(process.argv[2] ?? 'build');
-const DEPLOY_BASE = '/stias-dh-ai-workshop-2026';
-const SITE_ORIGIN = 'https://fmadore.github.io';
 // Same-origin links to another site need an explicit exception. Keep them
 // absolute: a bare "/" is almost always a forgotten project deployment base.
 const EXTERNAL_OWNER_URLS = new Set(['https://fmadore.github.io/']);

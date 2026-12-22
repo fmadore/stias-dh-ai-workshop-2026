@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { PaperListing } from '#lib/types/index.ts';
 	import { t, localePath } from '#lib/utils/i18n.ts';
+	import { languageCode } from '#lib/utils/localized-paths.ts';
 
 	let { presentation }: { presentation: PaperListing } = $props();
 
@@ -36,7 +37,7 @@
 			class="text-link text-badge ml-auto font-semibold tracking-[0.16em]"
 			lang={presentation.language}
 		>
-			{presentation.language === 'fr' ? 'FR' : 'EN'}
+			{languageCode(presentation.language)}
 		</span>
 	</div>
 
@@ -63,7 +64,7 @@
 
 <style>
 	/* The resting affordance the programme and the home figures carry
-	   (.link-underline, app.css). This was `color: inherit` with a hover-only
+	   (.link-underline, links.css). This was `color: inherit` with a hover-only
 	   colour change, which is no cue at all on the phone the papers index is
 	   browsed on — and it is the card's title, the one thing a reader is trying
 	   to click. The card also lifts on hover, which is a cue for a pointer and
