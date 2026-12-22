@@ -67,7 +67,7 @@ test('slow full-text search announces partial results until the index arrives', 
 	const download = new Promise<void>((resolve) => {
 		releaseDownload = resolve;
 	});
-	await page.route('**/search-index.json', async (route) => {
+	await page.route('**/search-index/*.json', async (route) => {
 		await download;
 		await route.continue();
 	});
@@ -87,11 +87,11 @@ test('failed full-text search explains its limits and can be retried without los
 }) => {
 	await page.goto(`${BASE}/papers`);
 	await page.waitForLoadState('networkidle');
-	await page.route('**/search-index.json', (route) => route.abort());
+	await page.route('**/search-index/*.json', (route) => route.abort());
 	await page.getByRole('searchbox', { name: 'Search' }).fill('ECHO focuses');
 	await expect(page.locator('.search-status')).toContainText('Full search is unavailable');
 	await expect(page.getByText('No papers match these filters.', { exact: true })).toHaveCount(0);
-	await page.unroute('**/search-index.json');
+	await page.unroute('**/search-index/*.json');
 	await page.getByRole('button', { name: 'Retry full search', exact: true }).click();
 	await expect(page.locator('.filter-count')).toHaveText('1 of 25 papers');
 	await expect(page.getByRole('searchbox')).toHaveValue('ECHO focuses');

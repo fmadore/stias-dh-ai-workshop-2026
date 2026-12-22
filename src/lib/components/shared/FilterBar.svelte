@@ -3,7 +3,7 @@
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { countryName, sortCountriesByName } from '#lib/utils/country.ts';
 	import type { CountryCode } from '#lib/types/index.ts';
-	import type { SearchStatus } from '#lib/utils/search-text.svelte.ts';
+	import type { SearchStatus } from '#lib/utils/full-text-search.svelte.ts';
 	import type { Snippet } from 'svelte';
 	import SegmentedControl from './SegmentedControl.svelte';
 	import { Search, X } from '@lucide/svelte';
@@ -150,6 +150,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.875rem;
+	}
+
+	/* Every control here needs the script: without it, no search, no filters. */
+	:global(.no-js) .filter-bar {
+		display: none;
 	}
 
 	.filter-fields {

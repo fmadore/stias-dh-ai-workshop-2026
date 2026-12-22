@@ -30,10 +30,15 @@ export function abstractSearchText(abstract: Presentation['abstract']): string {
 	return normalize(abstractVariants(abstract).map(abstractToPlainText).join(' '));
 }
 
+/** Both languages of a bio, once when they are the same text (most are). */
+export function bilingualSearchText({ en, fr }: LocalizedString): string {
+	return normalize(en === fr ? en : `${en} ${fr}`);
+}
+
 /**
  * Bios or abstracts, normalised, by person or paper id — the heavy half of
- * search, which `full-text.ts` builds once it has been fetched. Until then a
- * query matches names, affiliations, countries and titles only.
+ * search, which `full-text.ts` builds and the page fetches on demand. Until
+ * then a query matches names, affiliations, countries and titles only.
  */
 export type FullText = ReadonlyMap<string, string>;
 
@@ -82,7 +87,7 @@ export function filterPeople<T extends FilterablePerson>(
 	{ query, country, language }: FilterOptions,
 	/** A person's papers by id, so organisers match on what they present too. */
 	papersOf: (personId: string) => readonly PaperSummary[],
-	fullText?: FullText
+	{ bios, abstracts }: { bios?: FullText; abstracts?: FullText } = {}
 ): T[] {
 	const q = normalize(query.trim());
 
@@ -103,7 +108,11 @@ export function filterPeople<T extends FilterablePerson>(
 			...papers.map((pp) => pp.title)
 		]);
 
-		return own.includes(q) || (fullText?.get(p.id)?.includes(q) ?? false);
+		return (
+			own.includes(q) ||
+			(bios?.get(p.id)?.includes(q) ?? false) ||
+			papers.some((pp) => abstracts?.get(pp.id)?.includes(q) ?? false)
+		);
 	});
 }
 
@@ -114,7 +123,7 @@ export function uniquePersonCountries(people: FilterablePerson[]): CountryCode[]
 export function filterPresentations(
 	papers: PaperListing[],
 	{ query, country, language }: FilterOptions,
-	fullText?: FullText
+	abstracts?: FullText
 ): PaperListing[] {
 	const q = normalize(query.trim());
 
@@ -130,7 +139,7 @@ export function filterPresentations(
 			...p.authors.flatMap((a) => [a.name, a.affiliation?.en ?? '', a.affiliation?.fr ?? ''])
 		]);
 
-		return own.includes(q) || (fullText?.get(p.id)?.includes(q) ?? false);
+		return own.includes(q) || (abstracts?.get(p.id)?.includes(q) ?? false);
 	});
 }
 
