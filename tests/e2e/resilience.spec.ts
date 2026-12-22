@@ -71,7 +71,7 @@ test('the mobile menu scrolls on short screens and Escape returns focus', async 
 	await expect(nav).toBeHidden();
 });
 
-test('theme and navigation survive unavailable storage', async ({ page }) => {
+test('theme and navigation survive unavailable storage', { tag: '@smoke' }, async ({ page }) => {
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.addInitScript(() => {
@@ -96,27 +96,31 @@ test('theme and navigation survive unavailable storage', async ({ page }) => {
 	expect(errors).toEqual([]);
 });
 
-test('paper filters survive reload, locale switching and clearing', async ({ page }) => {
-	await page.goto(`${BASE}/papers`);
-	const historyLength = await page.evaluate(() => history.length);
-	await page.getByRole('searchbox', { name: 'Search' }).fill('frugal');
-	await expect(page.locator('.filter-count')).toHaveText('1 of 25 papers');
-	await expect(page).toHaveURL(/\?q=frugal$/);
-	expect(await page.evaluate(() => history.length)).toBe(historyLength);
-	await page.locator('.paper-title-link').click();
-	await expect(page).toHaveURL(new RegExp(`${BASE}/papers/frugal-infrastructures$`));
-	await page.goBack();
-	await expect(page.getByRole('searchbox')).toHaveValue('frugal');
-	await expect(page.locator('.filter-count')).toHaveText('1 of 25 papers');
-	await page.reload();
-	await expect(page.getByRole('searchbox')).toHaveValue('frugal');
-	await page.getByRole('navigation', { name: 'Language' }).getByRole('link').click();
-	await expect(page).toHaveURL(new RegExp(`${BASE}/fr/papers\\?q=frugal$`));
-	await expect(page.getByRole('searchbox')).toHaveValue('frugal');
-	await page.locator('.filter-reset').click();
-	await expect(page).toHaveURL(new RegExp(`${BASE}/fr/papers$`));
-	await expect(page.locator('.paper-title-link')).toHaveCount(25);
-});
+test(
+	'paper filters survive reload, locale switching and clearing',
+	{ tag: '@smoke' },
+	async ({ page }) => {
+		await page.goto(`${BASE}/papers`);
+		const historyLength = await page.evaluate(() => history.length);
+		await page.getByRole('searchbox', { name: 'Search' }).fill('frugal');
+		await expect(page.locator('.filter-count')).toHaveText('1 of 25 papers');
+		await expect(page).toHaveURL(/\?q=frugal$/);
+		expect(await page.evaluate(() => history.length)).toBe(historyLength);
+		await page.locator('.paper-title-link').click();
+		await expect(page).toHaveURL(new RegExp(`${BASE}/papers/frugal-infrastructures$`));
+		await page.goBack();
+		await expect(page.getByRole('searchbox')).toHaveValue('frugal');
+		await expect(page.locator('.filter-count')).toHaveText('1 of 25 papers');
+		await page.reload();
+		await expect(page.getByRole('searchbox')).toHaveValue('frugal');
+		await page.getByRole('navigation', { name: 'Language' }).getByRole('link').click();
+		await expect(page).toHaveURL(new RegExp(`${BASE}/fr/papers\\?q=frugal$`));
+		await expect(page.getByRole('searchbox')).toHaveValue('frugal');
+		await page.locator('.filter-reset').click();
+		await expect(page).toHaveURL(new RegExp(`${BASE}/fr/papers$`));
+		await expect(page.locator('.paper-title-link')).toHaveCount(25);
+	}
+);
 
 test('search reaches abstracts and bios, fetched only once someone searches', async ({ page }) => {
 	// The static index is fetched on demand; the full content registries must
@@ -125,7 +129,8 @@ test('search reaches abstracts and bios, fetched only once someone searches', as
 	const indexRequests: string[] = [];
 	page.on('request', (request) => {
 		if (request.url().endsWith('.js')) scripts.add(request.url());
-		if (request.url().endsWith('/search-index.json')) indexRequests.push(request.url());
+		const index = /\/search-index\/(\w+)\.json$/.exec(request.url());
+		if (index) indexRequests.push(index[1]);
 	});
 	const loaded = async (needle: string) => {
 		for (const url of scripts) {
@@ -149,12 +154,13 @@ test('search reaches abstracts and bios, fetched only once someone searches', as
 	// A phrase from inside an abstract, in no title, author or affiliation.
 	await page.getByRole('searchbox', { name: 'Search' }).fill('lingua africa');
 	await expect(page.locator('.filter-count')).toHaveText('1 of 25 papers');
-	expect(indexRequests).toHaveLength(1);
+	expect(indexRequests, 'the papers page has no use for the bios').toEqual(['abstracts']);
 	expect(await loadedBios(), 'search must fetch text data rather than content modules').toBe(false);
 
 	// A query arriving in the URL has to fetch it too; this one is in a bio.
 	await page.goto(`${BASE}/participants?q=geriico`);
 	await expect(page.locator('.filter-count')).toHaveText('1 of 39 people');
+	expect(indexRequests.slice(1).sort()).toEqual(['abstracts', 'bios']);
 });
 
 test('directory filters and grouping restore from a shared URL', async ({ page }) => {

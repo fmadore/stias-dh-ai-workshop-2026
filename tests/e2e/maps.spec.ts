@@ -158,7 +158,10 @@ test('the directory and its map degrade without JavaScript', async ({ browser })
 	// The map cannot arrive, so its prerendered loading state must not pretend
 	// otherwise; the affiliation list beside it is static and still works.
 	await expect(page.locator('.map-loading')).toBeHidden();
-	await expect(page.locator('.affiliation-list li')).not.toHaveCount(0);
+	await expect(page.locator('.affiliation-list li').first()).toBeVisible();
+	// Nothing may look usable that needs the script to work.
+	await expect(page.locator('.filter-bar')).toBeHidden();
+	await expect(page.locator('.affiliation-panel-header .btn')).toBeHidden();
 	await expect(page.getByRole('heading', { name: 'Organisers', exact: true })).toBeVisible();
 	await context.close();
 });
@@ -269,5 +272,6 @@ test('the venue map degrades without JavaScript', async ({ browser }) => {
 	await expect(page.getByText('14 Van Riebeeck Street, 7600 Stellenbosch')).toBeVisible();
 	await expect(page.getByText('Die Laan 40, 7600 Stellenbosch')).toBeVisible();
 	await expect(page.getByText('1 Keerom Street, 7600 Stellenbosch')).toBeVisible();
+	await expect(page.locator('.venue-map-legend')).toBeHidden();
 	await context.close();
 });
