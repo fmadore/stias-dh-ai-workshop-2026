@@ -8,21 +8,16 @@
 	import { thematicAxes } from '#lib/data/thematic-axes.ts';
 	import { onlineAccess } from '#lib/data/online-access.ts';
 	import { localePath } from '#lib/utils/i18n.ts';
+	import { splitAround } from '#lib/utils/text.ts';
 
 	// The app's name is the link, so the sentence is cut around it, as the call
 	// for papers does for its journal. It stays English inside the French
 	// sentence and carries `lang` for that.
 	const APP_NAME = 'Live Translation & Subtitles';
-	const languageParts = (() => {
-		const full = m.about_languages_body({ platform: onlineAccess.platform });
-		const idx = full.indexOf(APP_NAME);
-		if (idx === -1) return { before: full, linked: false, after: '' };
-		return {
-			before: full.slice(0, idx),
-			linked: true,
-			after: full.slice(idx + APP_NAME.length)
-		};
-	})();
+	const languages = splitAround(
+		m.about_languages_body({ platform: onlineAccess.platform }),
+		APP_NAME
+	);
 </script>
 
 <SEO title={m.nav_about()} description={m.seo_about_description()} />
@@ -62,13 +57,13 @@
 		<ScrollReveal>
 			<h2 class="text-section text-strong mb-5">{m.about_languages_title()}</h2>
 			<p class="text-prose">
-				{languageParts.before}{#if languageParts.linked}<a
+				{languages.before}{#if languages.found}<a
 						href="{localePath('/resources')}#made-for-the-workshop"
 						class="link-inline"
 						lang="en"
 					>
 						{APP_NAME}
-					</a>{/if}{languageParts.after}
+					</a>{/if}{languages.after}
 			</p>
 		</ScrollReveal>
 	</div>

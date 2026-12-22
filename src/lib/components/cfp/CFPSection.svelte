@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cfpInfo } from '#lib/data/cfp.ts';
+	import { cfpInfo, cfpJournal } from '#lib/data/cfp.ts';
 	import { organizerRefs } from '#lib/data/organizer-refs.ts';
 	import { venueInfo } from '#lib/data/venue.ts';
 	import { joinLogisticsList } from '#lib/utils/logistics.ts';
@@ -7,6 +7,7 @@
 	import { contactEmails } from '#lib/data/contacts.ts';
 	import { t } from '#lib/utils/i18n.ts';
 	import { getMilestones } from '#lib/utils/milestones.ts';
+	import { splitAround } from '#lib/utils/text.ts';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import * as m from '#lib/paraglide/messages.js';
 	import { ExternalLink } from '@lucide/svelte';
@@ -15,24 +16,10 @@
 
 	const locale = getLocale();
 
-	const JDHASA_NAME = 'Journal of the Digital Humanities Association of Southern Africa (JDHASA)';
-	const JDHASA_URL = 'https://upjournals.up.ac.za/index.php/dhasa';
+	const publication = splitAround(t(cfpInfo.publication), cfpJournal.name);
 
-	const publicationParts = (() => {
-		const full = t(cfpInfo.publication);
-		const idx = full.indexOf(JDHASA_NAME);
-		if (idx === -1) return { before: full, after: '' };
-		return {
-			before: full.slice(0, idx),
-			after: full.slice(idx + JDHASA_NAME.length)
-		};
-	})();
-
-	// The four dates as the call published them. They were flagged past/next
-	// off a client-side clock, which kept the flags out of the prerendered page;
-	// all four are past now, and the notice above the call already says it has
-	// closed, so a "Passed" on every card would only repeat it four times. The
-	// PDF and text exports build the same list in generate-cfp-downloads.ts.
+	// The four dates as the call published them. The notice above the call
+	// already says it has closed, so the cards carry no "Passed" of their own.
 	const keyDates = getMilestones();
 </script>
 
@@ -158,18 +145,18 @@
 				{m.cfp_publication_label()}
 			</h2>
 			<p class="text-prose text-body">
-				{publicationParts.before}<a
-					href={JDHASA_URL}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="link-inline italic"
-				>
-					{JDHASA_NAME}<ExternalLink
-						size={13}
-						class="-mt-0.5 ml-1 inline"
-						aria-hidden="true"
-					/><NewTabHint />
-				</a>{publicationParts.after}
+				{publication.before}{#if publication.found}<a
+						href={cfpJournal.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="link-inline italic"
+					>
+						{cfpJournal.name}<ExternalLink
+							size={13}
+							class="-mt-0.5 ml-1 inline"
+							aria-hidden="true"
+						/><NewTabHint />
+					</a>{/if}{publication.after}
 			</p>
 		</section>
 	</ScrollReveal>

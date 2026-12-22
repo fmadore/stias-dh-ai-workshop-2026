@@ -17,12 +17,6 @@
 		fullTitle?: boolean;
 		description: string;
 		type?: 'website' | 'article';
-		image?: string;
-		/** Required with `image`; the default card has its own. */
-		imageAlt?: string;
-		noindex?: boolean;
-		/** Overrides the path read off the URL. Only needed if a page ever serves another's content. */
-		canonicalPath?: string;
 		/**
 		 * The page's own schema.org type and what it is about — `ProfilePage`
 		 * and its Person on a participant page. Merged into the WebPage node,
@@ -40,10 +34,6 @@
 		fullTitle = false,
 		description,
 		type = 'website',
-		image,
-		imageAlt,
-		noindex = false,
-		canonicalPath,
 		pageType = 'WebPage',
 		mainEntity,
 		additionalSchema,
@@ -55,15 +45,14 @@
 	const ogAltLocale = $derived(locale === 'en' ? 'fr_FR' : 'en_US');
 
 	// Read off the URL rather than the route id: for a dynamic route the id is
-	// the pattern (`/papers/[slug]`), so a dynamic page that forgot to pass
-	// `canonicalPath` would ship the literal brackets as its canonical, og:url
-	// and both hreflang alternates.
-	const routePath = $derived(canonicalPath ?? unlocalizedPath(page.url.pathname, locale, base));
+	// the pattern (`/papers/[slug]`), brackets and all.
+	const routePath = $derived(unlocalizedPath(page.url.pathname, locale, base));
 	const enUrl = $derived(localizedAbsoluteUrl(siteConfig.url, routePath, 'en'));
 	const frUrl = $derived(localizedAbsoluteUrl(siteConfig.url, routePath, 'fr'));
 	const canonicalUrl = $derived(locale === 'en' ? enUrl : frUrl);
-	const ogImage = $derived(image ?? `${siteConfig.url}/images/og-default.png`);
-	const ogImageAlt = $derived(image ? (imageAlt ?? '') : m.seo_og_image_alt());
+	// One share card for the whole site, 1200 × 630 (`npm run og`).
+	const ogImage = `${siteConfig.url}/images/og-default.png`;
+	const ogImageAlt = m.seo_og_image_alt();
 
 	// The suffix lives here rather than in every route: when each page spelled
 	// it out, the site name was a hard-coded English string in all of them.
@@ -126,14 +115,9 @@
 	<meta property="og:type" content={type} />
 	<meta property="og:url" content={canonicalUrl} />
 	<meta property="og:image" content={ogImage} />
-	{#if !image}
-		<!-- Dimensions of the default og-default.png -->
-		<meta property="og:image:width" content="1200" />
-		<meta property="og:image:height" content="630" />
-	{/if}
-	{#if ogImageAlt}
-		<meta property="og:image:alt" content={ogImageAlt} />
-	{/if}
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content={ogImageAlt} />
 	<meta property="og:site_name" content={siteName} />
 	<meta property="og:locale" content={ogLocale} />
 	<meta property="og:locale:alternate" content={ogAltLocale} />
@@ -143,17 +127,11 @@
 	<meta name="twitter:title" content={title} />
 	<meta name="twitter:description" content={description} />
 	<meta name="twitter:image" content={ogImage} />
-	{#if ogImageAlt}
-		<meta name="twitter:image:alt" content={ogImageAlt} />
-	{/if}
+	<meta name="twitter:image:alt" content={ogImageAlt} />
 
 	{#each meta as tag, index (index)}
 		<meta name={tag.name} content={tag.content} />
 	{/each}
-
-	{#if noindex}
-		<meta name="robots" content="noindex, nofollow" />
-	{/if}
 
 	<!-- JSON-LD Structured Data -->
 	<!-- eslint-disable-next-line svelte/no-at-html-tags, no-useless-escape -->

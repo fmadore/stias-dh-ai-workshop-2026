@@ -2,6 +2,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import { ArrowLeft, ArrowRight, CalendarClock, Presentation as SlidesIcon } from '@lucide/svelte';
 	import { t, localePath } from '#lib/utils/i18n.ts';
+	import { languageCode } from '#lib/utils/localized-paths.ts';
 	import SEO from '#lib/components/SEO.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import NewTabHint from '#lib/components/shared/NewTabHint.svelte';
@@ -54,9 +55,10 @@
 	title={presentation.title}
 	titleLang={presentation.language}
 	eyebrow={m.nav_papers()}
-	meta={placement
-		? [placement.sessionLabel, placement.slotLabel, presentation.language === 'fr' ? 'FR' : 'EN']
-		: [presentation.language === 'fr' ? 'FR' : 'EN']}
+	meta={[
+		...(placement ? [placement.sessionLabel, placement.slotLabel] : []),
+		languageCode(presentation.language)
+	]}
 	actions={data.slides ? slidesAction : undefined}
 />
 
@@ -210,7 +212,7 @@
 	/* The author link wraps the name and the affiliation, and only the name is
 	   ruled: underlining a second line of muted 14px reads as two links rather
 	   than one. So the anchor is a .link-group and the name the .link-underline
-	   (app.css), which takes its hover and focus states from the anchor. It
+	   (links.css), which takes its hover and focus states from the anchor. It
 	   used to be `color: inherit` with a hover-only colour change that reached
 	   neither child span, since both set their own colour — no resting cue and
 	   no working one. The rule is 1.5px because the name sets 18px display
@@ -220,7 +222,7 @@
 		--link-underline-offset: 0.18em;
 	}
 
-	/* The abstract itself is styled by the shared .prose class in app.css —
+	/* The abstract itself is styled by the shared .prose class in components.css —
 	   it used to re-implement .text-prose plus link styling in 60 lines of
 	   scoped CSS at the same sizes, weights and underline treatment. */
 </style>

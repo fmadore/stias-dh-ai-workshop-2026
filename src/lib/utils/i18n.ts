@@ -1,14 +1,14 @@
 import { getLocale, baseLocale, locales } from '#lib/paraglide/runtime.js';
 import type { LocalizedString, Presentation } from '#lib/types/index.ts';
 import { base } from './base-path';
-import { localizedPath, type SupportedLocale } from './localized-paths';
+import { localize, localizedPath, type SupportedLocale } from './localized-paths';
 
 /**
  * A `LocalizedString` in the page's language. A server load passes the locale
  * explicitly: it runs before the layout load sets the Paraglide global.
  */
 export function t(str: LocalizedString, locale: SupportedLocale = getLocale()): string {
-	return str[locale] ?? str.en;
+	return localize(str, locale);
 }
 
 export function localePath(path: string): string {
