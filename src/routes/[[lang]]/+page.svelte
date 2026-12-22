@@ -33,11 +33,11 @@
 
 <!-- Thematic Axes Preview -->
 <section class="section-pad-lg bg-raised">
-	<div class="container-page">
+	<div class="container-wide">
 		<!-- One reveal per section container, never one per child: three cards
 		     each waiting their turn is friction, not delight. -->
 		<ScrollReveal>
-			<div class="mx-auto mb-12 max-w-xl text-center">
+			<div class="mb-10">
 				<span class="text-eyebrow mb-3 inline-block">{m.nav_about()}</span>
 				<h2 class="text-section text-strong">
 					{m.section_thematic_axes()}
@@ -51,7 +51,7 @@
 					<ThematicAxis {axis} compact={true} />
 				{/each}
 			</div>
-			<div class="mt-10 text-center">
+			<div class="mt-8">
 				<a href={localePath('/about')} class="link-arrow">
 					{m.learn_more()}
 					<ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />

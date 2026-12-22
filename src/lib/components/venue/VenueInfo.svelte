@@ -79,7 +79,7 @@
 		<!-- What "transportation" in the covered list actually meant for someone
 		     who had to get from a plane to Stellenbosch. The list names a budget
 		     line; this says how the journey was arranged. -->
-		<div class="callout mt-8">
+		<div class="callout mt-8 w-fit">
 			<Info
 				size={18}
 				strokeWidth={1.75}
@@ -99,6 +99,7 @@
 	.logistics-groups {
 		display: grid;
 		gap: 2rem;
+		max-inline-size: 48rem;
 	}
 	@media (min-width: 640px) {
 		.logistics-groups {

@@ -1,6 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
+	const containers = {
+		readable: 'container-readable',
+		wide: 'container-wide',
+		page: 'container-page'
+	};
+
 	let {
 		title,
 		subtitle = '',
@@ -10,7 +16,7 @@
 		meta = [],
 		/** Page-level actions (downloads, filters) that belong beside the title. */
 		actions,
-		/** Wide pages (the directory grid, the programme) need the full container. */
+		/** The container of the page below, so title and content share a left edge. */
 		width = 'readable',
 		compact = false,
 		/**
@@ -26,7 +32,7 @@
 		eyebrow?: string;
 		meta?: string[];
 		actions?: Snippet;
-		width?: 'readable' | 'page';
+		width?: keyof typeof containers;
 		compact?: boolean;
 		titleLang?: string;
 	} = $props();
@@ -35,7 +41,7 @@
 <!-- A sunken band, so interior pages get the banding the home page has and
      chrome is visibly separated from content. -->
 <header class="bg-cream-dark border-subtle border-b" class:compact>
-	<div class="{width === 'page' ? 'container-page' : 'container-readable'} pt-14 pb-10">
+	<div class="{containers[width]} pt-14 pb-10">
 		{#if eyebrow}
 			<p class="text-eyebrow mb-4">{eyebrow}</p>
 		{:else}

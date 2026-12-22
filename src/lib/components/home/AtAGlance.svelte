@@ -32,7 +32,7 @@
 </script>
 
 <section class="section-pad bg-cream">
-	<div class="container-page">
+	<div class="container-wide">
 		<ScrollReveal>
 			<div class="mb-10">
 				<span class="text-eyebrow mb-3 inline-block">{m.section_at_a_glance()}</span>
@@ -62,7 +62,7 @@
 </section>
 
 <style>
-	/* The programme's resting affordance (.link-underline, app.css), with the
+	/* The programme's resting affordance (.link-underline, links.css), with the
 	   rule stepped up to 2px: 1px under a 48px serif numeral reads as a
 	   hairline artefact. */
 	.stat-link {

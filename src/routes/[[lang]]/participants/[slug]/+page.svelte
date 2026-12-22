@@ -112,7 +112,7 @@
 
 		<div class="block-flow">
 			<div class="flex flex-col gap-8 sm:flex-row sm:items-start">
-				<div class="flex flex-shrink-0 flex-col items-center gap-4 sm:items-start">
+				<div class="flex flex-shrink-0 flex-col items-start gap-4">
 					<Avatar name={person.name} image={person.image} loading="eager" />
 					<PersonLinks website={person.website} orcid={person.orcid} />
 				</div>
@@ -123,6 +123,10 @@
 					{/if}
 					{#if bio}
 						<p class="text-prose" lang={bioLang}>{bio}</p>
+					{:else if data.group === 'point-sud'}
+						<!-- No bio supplied: say what the programme is to the workshop, in
+						     the directory's own words, rather than leave the page blank. -->
+						<p class="text-prose">{m.section_point_sud_note()}</p>
 					{/if}
 				</div>
 			</div>

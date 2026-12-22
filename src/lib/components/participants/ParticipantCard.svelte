@@ -17,37 +17,41 @@
 		papers: PlacedPaperSummary[];
 	} = $props();
 
-	const presentations = $derived(papers);
 	const href = $derived(localePath(`/participants/${participant.id}`));
 </script>
 
 <!--
-	A directory card, not an editorial one. The bio moved to the individual
-	page: 32 full-width rows with a 900px-wide bio beside a 112px portrait was
-	roughly seven screens of scrolling with no rhythm and nothing to scan by.
-	What the card carries now is what people scan for — name, place, paper, slot.
+	A directory card, not an editorial one: it carries what people scan for —
+	name, place, paper, slot — and leaves the bio to the person's own page.
+	On a phone the portrait sits beside the text rather than above it, which
+	takes about 50px off each of the 33 cards.
 -->
-<article class="card card-hover flex h-full flex-col p-5">
-	<Avatar name={participant.name} image={participant.image} size="small" decorative />
+<article class="card card-hover flex h-full items-start gap-4 p-5 sm:flex-col sm:gap-3.5">
+	<div class="flex-shrink-0">
+		<Avatar name={participant.name} image={participant.image} size="small" decorative />
+	</div>
 
-	<h3 class="text-card-title text-strong mt-3.5">
-		<a {href} class="card-link link-quiet">{participant.name}</a>
-	</h3>
+	<div class="min-w-0">
+		<h3 class="text-card-title text-strong">
+			<a {href} class="card-link link-quiet">{participant.name}</a>
+		</h3>
 
-	<p class="text-muted text-caption mt-1 leading-snug">
-		{t(participant.affiliation)} · {countryName(participant.country, getLocale())}
-	</p>
-
-	{#each presentations as presentation (presentation.id)}
-		{@const placement = presentation.placement}
-		<p
-			class="border-accent/55 text-link text-caption mt-3 border-l-2 pl-2.5 leading-snug"
-			lang={presentation.language}
-		>
-			{presentation.title}
+		<p class="text-muted text-caption mt-1 leading-snug">
+			{t(participant.affiliation)} · {countryName(participant.country, getLocale())}
 		</p>
-		{#if placement}
-			<p class="text-eyebrow mt-2">{placement.sessionLabel} · {placement.slotLabel}</p>
-		{/if}
-	{/each}
+
+		{#each papers as paper (paper.id)}
+			<p
+				class="border-accent/55 text-link text-caption mt-3 border-l-2 pl-2.5 leading-snug"
+				lang={paper.language}
+			>
+				{paper.title}
+			</p>
+			{#if paper.placement}
+				<p class="text-eyebrow mt-2">
+					{paper.placement.sessionLabel} · {paper.placement.slotLabel}
+				</p>
+			{/if}
+		{/each}
+	</div>
 </article>

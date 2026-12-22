@@ -15,18 +15,20 @@
 <PageHeader
 	title={m.section_venue()}
 	subtitle={m.venue_page_subtitle()}
+	width="wide"
 	meta={[m.hero_dates(), m.hero_location()]}
 />
 
 <div class="page-end page-body block-flow">
-	<div class="container-readable">
+	<!-- Wide throughout, for the map: it carries four pins roughly a kilometre
+	     apart, and at 56rem the guest houses crowd the venue. The prose keeps
+	     its own measure, so only the left edge is shared. -->
+	<div class="container-wide">
 		<ScrollReveal>
 			<VenueInfo />
 		</ScrollReveal>
 	</div>
 
-	<!-- Wider than the prose above it: the map carries four pins roughly a
-	     kilometre apart, and at 56rem the guest houses crowd the venue. -->
 	<div class="container-wide">
 		<ScrollReveal>
 			<section>

@@ -3,14 +3,7 @@
 	import { ExternalLink } from '@lucide/svelte';
 	import NewTabHint, { withNewTabHint } from '#lib/components/shared/NewTabHint.svelte';
 
-	let {
-		website,
-		orcid,
-		// `responsive` centres on mobile, where the organizer card and the person
-		// page stack into a single column; `start` stays left-aligned throughout,
-		// for cards that keep their text column beside the avatar at every width.
-		align = 'responsive'
-	}: { website?: string; orcid?: string; align?: 'responsive' | 'start' } = $props();
+	let { website, orcid }: { website?: string; orcid?: string } = $props();
 
 	// The ORCID link sits in this row beside "Visit website", which `a.link-arrow`
 	// gives the documented 2.75rem floor. This one had never been given it, so the
@@ -20,11 +13,7 @@
 </script>
 
 {#if website || orcid}
-	<div
-		class="flex items-center gap-4 {align === 'start'
-			? 'justify-start'
-			: 'justify-center sm:justify-start'}"
-	>
+	<div class="flex items-center gap-4">
 		{#if website}
 			<a href={website} target="_blank" rel="noopener noreferrer" class="link-arrow text-sm">
 				<ExternalLink size={14} strokeWidth={1.75} aria-hidden="true" />
