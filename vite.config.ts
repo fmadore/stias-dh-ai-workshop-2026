@@ -6,6 +6,13 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig(({ command, isPreview }) => ({
+	build: {
+		// Fontsource v6 adds sub-4 KiB `extra` subset .woff2 files. Inlining them
+		// as data URIs bloats the render-blocking stylesheet on every page; keep
+		// fonts external so the browser only fetches subsets whose unicode-range
+		// matches the page.
+		assetsInlineLimit: (filePath) => (filePath.endsWith('.woff2') ? false : undefined)
+	},
 	plugins: [
 		tailwindcss(),
 		paraglideVitePlugin({
