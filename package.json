@@ -59,7 +59,7 @@
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.1",
-    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/instrument-serif": "^6.0.0",
     "@lucide/svelte": "^1.96.0",
     "maplibre-gl": "6.23.1",
     "marked": "^18.4.5"
