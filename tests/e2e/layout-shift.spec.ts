@@ -31,12 +31,15 @@ for (const [name, viewport] of [
 			await page.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded' });
 			await expect(page.locator('h1')).toBeVisible();
 			await page.waitForTimeout(300);
+			// Pass 'A' explicitly: document.fonts.check() defaults to ' ' (U+0020),
+			// which Fontsource v6 also includes in the latin-ext unicode-range, so
+			// checking space would wait forever for a subset the page never fetches.
 			expect(
-				await page.evaluate(() => document.fonts.check("16px 'Outfit Variable'")),
+				await page.evaluate(() => document.fonts.check("16px 'Outfit Variable'", 'A')),
 				'Outfit arrived before the fallback was painted'
 			).toBe(false);
 			release();
-			await page.waitForFunction(() => document.fonts.check("16px 'Outfit Variable'"));
+			await page.waitForFunction(() => document.fonts.check("16px 'Outfit Variable'", 'A'));
 			await page.waitForTimeout(300);
 			const total = await page.evaluate(() =>
 				(window as unknown as { shifts: number[] }).shifts.reduce((sum, value) => sum + value, 0)
